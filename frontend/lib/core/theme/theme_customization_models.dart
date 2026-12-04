@@ -287,38 +287,38 @@ class AppThemePalette {
     ],
   );
 
-  // Preset 6: Blaze Orange + Black
+  // Preset 6: Mustard + Black
   static const blaze = AppThemePalette(
     id: ThemePaletteId.blaze,
-    name: 'Blaze Orange + Black',
-    description: 'Striking pure black motorsport stage with high-contrast electric blaze flame',
-    primaryColorName: 'Blaze Orange',
+    name: 'Mustard + Black',
+    description: 'Bold athletic mustard primary paired with deep obsidian black surfaces',
+    primaryColorName: 'Mustard',
     backgroundColorName: 'Black',
-    primary: Color(0xFFFF5722),
-    primaryHover: Color(0xFFE64A19),
-    primaryLight: Color(0xFFFFCCBC),
-    primaryDark: Color(0xFFBF360C),
-    lightBackground: Color(0xFFF5F5F5),
+    primary: Color(0xFFE1AD01),
+    primaryHover: Color(0xFFCA9A00),
+    primaryLight: Color(0xFFFEF08A),
+    primaryDark: Color(0xFF854D0E),
+    lightBackground: Color(0xFFFDFBF5),
     darkBackground: Color(0xFF0A0A0A),
     lightSurface: Color(0xFFFFFFFF),
-    darkSurface: Color(0xFF121212),
+    darkSurface: Color(0xFF111111),
     lightCard: Color(0xFFFFFFFF),
     darkCard: Color(0xFF171717),
-    lightRaised: Color(0xFFEAEAEA),
+    lightRaised: Color(0xFFF3EFE2),
     darkRaised: Color(0xFF222222),
-    lightBorder: Color(0x1FFF5722),
-    darkBorder: Color(0x28FF5722),
+    lightBorder: Color(0x26E1AD01),
+    darkBorder: Color(0x33E1AD01),
     lightTextPrimary: Color(0xFF111111),
-    darkTextPrimary: Color(0xFFEDEDED),
+    darkTextPrimary: Color(0xFFF5F5F5),
     lightTextSecondary: Color(0xFF555555),
-    darkTextSecondary: Color(0xFFA0A0A0),
+    darkTextSecondary: Color(0xFFA3A3A3),
     lightTextMuted: Color(0xFF777777),
     darkTextMuted: Color(0xFF888888),
     previewSwatches: [
-      Color(0xFFFF5722), // Blaze Orange
+      Color(0xFFE1AD01), // Mustard
       Color(0xFF0A0A0A), // Black
-      Color(0xFF171717), // Deep Gray
-      Color(0xFFEDEDED), // Light Gray
+      Color(0xFF171717), // Deep Black Card
+      Color(0xFFF5F5F5), // Crisp Off-White Text
     ],
   );
 
@@ -419,7 +419,7 @@ class AppIndependentTheme {
     palette: AppThemePalette.midnightAndVanilla,
   );
 
-  // 6. Blaze Orange + Black
+  // 6. Mustard + Black
   static const blaze = AppIndependentTheme(
     id: AppIndependentThemeId.blaze,
     isDark: true,

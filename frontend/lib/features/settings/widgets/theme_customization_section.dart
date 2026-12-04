@@ -396,25 +396,34 @@ class ThemeCustomizationSection extends ConsumerWidget {
                   }).toList(),
                 ),
                 const SizedBox(width: 10),
-                if (isSelected)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: themePrimary,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check, color: Colors.white, size: 12),
-                        SizedBox(width: 4),
-                        Text(
-                          'ACTIVE',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                if (isSelected) ...[
+                  Builder(
+                    builder: (_) {
+                      final activeTextColor =
+                          ThemeData.estimateBrightnessForColor(themePrimary) == Brightness.light
+                              ? const Color(0xFF0A0A0A)
+                              : Colors.white;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: themePrimary,
+                          borderRadius: BorderRadius.circular(4),
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check, color: activeTextColor, size: 12),
+                            const SizedBox(width: 4),
+                            Text(
+                              'ACTIVE',
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: activeTextColor),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
+                ],
               ],
             );
 

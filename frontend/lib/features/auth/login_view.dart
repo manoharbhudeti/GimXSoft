@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/design_tokens.dart';
+import '../../core/theme/theme_customization_models.dart';
+import '../../core/theme/theme_provider.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/glass_card.dart';
 import 'auth_provider.dart';
 
 class LoginView extends ConsumerStatefulWidget {
@@ -34,7 +35,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
             _passwordController.text,
           );
       if (success && mounted) {
-        context.go('/dashboard');
+        GoRouter.maybeOf(context)?.go('/dashboard');
       }
     }
   }
@@ -43,6 +44,15 @@ class _LoginViewState extends ConsumerState<LoginView> {
     _emailController.text = email;
     _passwordController.text = password;
     _handleLogin();
+  }
+
+  void _navigateToSignup() {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/signup');
+    } else {
+      _showRegisterDialog();
+    }
   }
 
   void _showRegisterDialog() {
@@ -57,13 +67,19 @@ class _LoginViewState extends ConsumerState<LoginView> {
     showDialog(
       context: context,
       builder: (ctx) {
+        final selectedTheme = ref.read(selectedThemeProvider);
+        final palette = selectedTheme.palette;
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
 
         return Dialog(
-          backgroundColor: Colors.transparent,
+          backgroundColor: palette.card(isDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+            side: BorderSide(color: palette.border(isDark)),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 500),
-            child: GlassCard(
+            child: Padding(
               padding: const EdgeInsets.all(DesignTokens.space24),
               child: Form(
                 key: regFormKey,
@@ -80,7 +96,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary(isDark),
+                              color: palette.textPrimary(isDark),
                             ),
                           ),
                           IconButton(
@@ -163,7 +179,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                       branchName: branchNameCtrl.text,
                                     );
                                 if (ok && mounted) {
-                                  context.go('/dashboard');
+                                  GoRouter.maybeOf(context)?.go('/dashboard');
                                 }
                               }
                             },
@@ -183,135 +199,220 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedTheme = ref.watch(selectedThemeProvider);
+    final fontCombo = ref.watch(fontCombinationProvider);
+    final palette = selectedTheme.palette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeNotifier = ref.watch(themeModeProvider.notifier);
     final authState = ref.watch(authProvider);
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width >= DesignTokens.breakpointTablet;
+    final accentColor = palette.id == ThemePaletteId.wineAndSand ? const Color(0xFFF7F4EE) : palette.primary;
 
     return Scaffold(
-      backgroundColor: AppColors.background(isDark),
-      body: Stack(
+      backgroundColor: palette.background(isDark),
+      body: Column(
         children: [
-          // Background subtle ambient lights
-          Positioned(
-            top: -150,
-            left: -150,
-            child: Container(
-              width: 500,
-              height: 500,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primary.withOpacity(isDark ? 0.15 : 0.08),
-              ),
+          // Top Navigation Bar
+          Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: DesignTokens.space24),
+            decoration: BoxDecoration(
+              color: palette.surface(isDark),
+              border: Border(bottom: BorderSide(color: palette.border(isDark))),
             ),
-          ),
-          Positioned(
-            bottom: -150,
-            right: -150,
-            child: Container(
-              width: 600,
-              height: 600,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.secondary.withOpacity(isDark ? 0.10 : 0.05),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => GoRouter.maybeOf(context)?.go('/'),
+                      borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: accentColor,
+                              borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'G',
+                                style: fontCombo.headingStyleBuilder(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: palette.id == ThemePaletteId.wineAndSand
+                                      ? const Color(0xFF380811)
+                                      : (palette.id == ThemePaletteId.blaze
+                                          ? const Color(0xFF0A0A0A)
+                                          : Colors.white),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'GimXSoft',
+                            style: fontCombo.headingStyleBuilder(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: palette.textPrimary(isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () => GoRouter.maybeOf(context)?.go('/'),
+                      icon: Icon(Icons.arrow_back_rounded, size: 15, color: palette.textSecondary(isDark)),
+                      label: Text(
+                        'Landing Page',
+                        style: fontCombo.bodyStyleBuilder(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: palette.textSecondary(isDark),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                      icon: Icon(
+                        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                        size: 18,
+                        color: palette.textSecondary(isDark),
+                      ),
+                      splashRadius: 16,
+                      onPressed: () => themeNotifier.toggle(),
+                    ),
+                    const SizedBox(width: 8),
+                    AppButton(
+                      text: 'Free trial',
+                      icon: Icons.rocket_launch_rounded,
+                      size: ButtonSize.sm,
+                      variant: ButtonVariant.primary,
+                      onPressed: _navigateToSignup,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
 
           // Main Center Content
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(DesignTokens.space24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isDesktop ? 960 : 440),
-                child: isDesktop
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Left Brand Panel
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: DesignTokens.space48),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary.withOpacity(0.12),
-                                      borderRadius: DesignTokens.borderFull,
-                                      border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: const [
-                                        Icon(Icons.bolt_rounded, size: 14, color: AppColors.primary),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          'SaaS Gym OS & Intelligence',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.primary,
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(DesignTokens.space24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isDesktop ? 1020 : 440),
+                  child: isDesktop
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Left Brand Panel
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: DesignTokens.space48),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: palette.raised(isDark),
+                                        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                                        border: Border.all(color: palette.border(isDark)),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle),
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'ATHLETIC CLUB & FRANCHISE OS',
+                                            style: fontCombo.bodyStyleBuilder(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.4,
+                                              color: palette.textPrimary(isDark),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: DesignTokens.space24),
-                                  Text(
-                                    'Smarter Fitness.\nSimpler Management.',
-                                    style: TextStyle(
-                                      fontSize: 38,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -1.0,
-                                      height: 1.15,
-                                      color: AppColors.textPrimary(isDark),
+                                    const SizedBox(height: DesignTokens.space20),
+                                    Text(
+                                      'Smarter fitness.\nSimpler management.',
+                                      style: fontCombo.headingStyleBuilder(
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.8,
+                                        height: 1.15,
+                                        color: palette.textPrimary(isDark),
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: DesignTokens.space16),
-                                  Text(
-                                    'An all-in-one SaaS platform unifying member tracking, billing, staff, multi-branch operations, and leads CRM with strict tenant isolation.',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      color: AppColors.textSecondary(isDark),
-                                      height: 1.5,
+                                    const SizedBox(height: DesignTokens.space16),
+                                    Text(
+                                      'An all-in-one gym operations console unifying turnstile check-ins, 1-on-1 WhatsApp automation, UPI billing, staff RBAC, and multi-branch telemetry.',
+                                      style: fontCombo.bodyStyleBuilder(
+                                        fontSize: 14,
+                                        color: palette.textSecondary(isDark),
+                                        height: 1.5,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: DesignTokens.space32),
-                                  _FeatureBullet(
-                                    icon: Icons.shield_outlined,
-                                    title: 'Multi-Tenant Security',
-                                    subtitle: 'Query filter isolation and granular role permissions',
-                                    isDark: isDark,
-                                  ),
-                                  const SizedBox(height: DesignTokens.space16),
-                                  _FeatureBullet(
-                                    icon: Icons.qr_code_scanner_rounded,
-                                    title: 'High-Speed Reception Terminal',
-                                    subtitle: 'Sub-second check-ins with anti-duplicate guards',
-                                    isDark: isDark,
-                                  ),
-                                  const SizedBox(height: DesignTokens.space16),
-                                  _FeatureBullet(
-                                    icon: Icons.view_kanban_outlined,
-                                    title: 'Visual Lead CRM',
-                                    subtitle: 'Drag-and-drop pipeline with conversion analytics',
-                                    isDark: isDark,
-                                  ),
-                                ],
+                                    const SizedBox(height: DesignTokens.space24),
+                                    _FeatureBullet(
+                                      icon: Icons.shield_outlined,
+                                      title: 'Multi-Tenant Security',
+                                      subtitle: 'Strict tenant isolation and granular role permissions',
+                                      palette: palette,
+                                      fontCombo: fontCombo,
+                                      isDark: isDark,
+                                      accentColor: accentColor,
+                                    ),
+                                    const SizedBox(height: DesignTokens.space12),
+                                    _FeatureBullet(
+                                      icon: Icons.qr_code_scanner_rounded,
+                                      title: 'High-Speed Reception Terminal',
+                                      subtitle: 'Sub-second RFID & QR check-ins with anti-duplicate guards',
+                                      palette: palette,
+                                      fontCombo: fontCombo,
+                                      isDark: isDark,
+                                      accentColor: accentColor,
+                                    ),
+                                    const SizedBox(height: DesignTokens.space12),
+                                    _FeatureBullet(
+                                      icon: Icons.chat_rounded,
+                                      title: 'WhatsApp Business Cloud Hub',
+                                      subtitle: '1-on-1 member messaging and automated dues reminders',
+                                      palette: palette,
+                                      fontCombo: fontCombo,
+                                      isDark: isDark,
+                                      accentColor: accentColor,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
 
-                          // Right Glass Login Card
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
-                            child: _buildLoginCard(context, isDark, authState),
-                          ),
-                        ],
-                      )
-                    : _buildLoginCard(context, isDark, authState),
+                            // Right Login Card
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 430),
+                              child: _buildLoginCard(context, palette, fontCombo, isDark, authState, accentColor),
+                            ),
+                          ],
+                        )
+                      : _buildLoginCard(context, palette, fontCombo, isDark, authState, accentColor),
+                ),
               ),
             ),
           ),
@@ -320,9 +421,21 @@ class _LoginViewState extends ConsumerState<LoginView> {
     );
   }
 
-  Widget _buildLoginCard(BuildContext context, bool isDark, AuthState authState) {
-    return GlassCard(
-      padding: const EdgeInsets.all(DesignTokens.space32),
+  Widget _buildLoginCard(
+    BuildContext context,
+    AppThemePalette palette,
+    AppFontCombination fontCombo,
+    bool isDark,
+    AuthState authState,
+    Color accentColor,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(DesignTokens.space24),
+      decoration: BoxDecoration(
+        color: palette.card(isDark),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+        border: Border.all(color: palette.border(isDark)),
+      ),
       child: Form(
         key: _formKey,
         child: Column(
@@ -332,39 +445,46 @@ class _LoginViewState extends ConsumerState<LoginView> {
             Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.accentCyan],
-                    ),
-                    borderRadius: DesignTokens.borderMd,
-                    boxShadow: DesignTokens.glowPrimary,
+                    color: accentColor,
+                    borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.fitness_center_rounded, color: Colors.white, size: 20),
+                  child: Center(
+                    child: Icon(
+                      Icons.fitness_center_rounded,
+                      color: palette.id == ThemePaletteId.wineAndSand
+                          ? const Color(0xFF380811)
+                          : (palette.id == ThemePaletteId.blaze
+                              ? const Color(0xFF0A0A0A)
+                              : Colors.white),
+                      size: 18,
+                    ),
                   ),
                 ),
                 const SizedBox(width: DesignTokens.space12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sign In to GIMXSOFT',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary(isDark),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Sign in to GimXSoft',
+                        style: fontCombo.headingStyleBuilder(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: palette.textPrimary(isDark),
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Access your club management dashboard',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted(isDark),
+                      Text(
+                        'Access your club management dashboard',
+                        style: fontCombo.bodyStyleBuilder(
+                          fontSize: 12,
+                          color: palette.textMuted(isDark),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -375,7 +495,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.error.withOpacity(0.12),
-                  borderRadius: DesignTokens.borderMd,
+                  borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
                   border: Border.all(color: AppColors.error.withOpacity(0.3)),
                 ),
                 child: Row(
@@ -385,7 +505,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     Expanded(
                       child: Text(
                         authState.errorMessage!,
-                        style: const TextStyle(fontSize: 13, color: AppColors.error),
+                        style: fontCombo.bodyStyleBuilder(fontSize: 13, color: AppColors.error),
                       ),
                     ),
                   ],
@@ -427,11 +547,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
             // One-Click Demo Quick Switchers
             Text(
               'ONE-CLICK DEMO ACCOUNTS',
-              style: TextStyle(
+              style: fontCombo.bodyStyleBuilder(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
-                color: AppColors.textMuted(isDark),
+                color: palette.textMuted(isDark),
               ),
             ),
             const SizedBox(height: DesignTokens.space8),
@@ -442,21 +562,29 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 _DemoChip(
                   label: 'Gym Owner',
                   onTap: () => _quickFill('admin@titanfit.com', 'Admin123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
                   isDark: isDark,
                 ),
                 _DemoChip(
                   label: 'Branch Manager',
                   onTap: () => _quickFill('sarah.manager@titanfit.com', 'Manager123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
                   isDark: isDark,
                 ),
                 _DemoChip(
                   label: 'Reception Desk',
                   onTap: () => _quickFill('marcus.desk@titanfit.com', 'Staff123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
                   isDark: isDark,
                 ),
                 _DemoChip(
                   label: 'Personal Trainer',
                   onTap: () => _quickFill('david.trainer@titanfit.com', 'Trainer123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
                   isDark: isDark,
                 ),
               ],
@@ -464,17 +592,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
             const SizedBox(height: DesignTokens.space20),
 
             const Divider(),
-            const SizedBox(height: DesignTokens.space12),
+            const SizedBox(height: DesignTokens.space8),
 
             Center(
               child: TextButton(
-                onPressed: _showRegisterDialog,
+                onPressed: _navigateToSignup,
                 child: Text(
-                  'Register New Gym Organization →',
-                  style: TextStyle(
+                  'New to GimXSoft? Start 1-Month Free Trial / Signup →',
+                  style: fontCombo.bodyStyleBuilder(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: accentColor,
                   ),
                 ),
               ),
@@ -490,53 +618,67 @@ class _FeatureBullet extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final AppThemePalette palette;
+  final AppFontCombination fontCombo;
   final bool isDark;
+  final Color accentColor;
 
   const _FeatureBullet({
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.palette,
+    required this.fontCombo,
     required this.isDark,
+    required this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEEF2FF),
-            borderRadius: DesignTokens.borderMd,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: palette.card(isDark),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+        border: Border.all(color: palette.border(isDark)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: palette.raised(isDark),
+              borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+            ),
+            child: Icon(icon, size: 18, color: accentColor),
           ),
-          child: Icon(icon, size: 18, color: AppColors.primary),
-        ),
-        const SizedBox(width: DesignTokens.space12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary(isDark),
+          const SizedBox(width: DesignTokens.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: fontCombo.headingStyleBuilder(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary(isDark),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary(isDark),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: fontCombo.bodyStyleBuilder(
+                    fontSize: 12,
+                    color: palette.textSecondary(isDark),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -544,11 +686,15 @@ class _FeatureBullet extends StatelessWidget {
 class _DemoChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
+  final AppThemePalette palette;
+  final AppFontCombination fontCombo;
   final bool isDark;
 
   const _DemoChip({
     required this.label,
     required this.onTap,
+    required this.palette,
+    required this.fontCombo,
     required this.isDark,
   });
 
@@ -556,24 +702,23 @@ class _DemoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: DesignTokens.borderSm,
+      borderRadius: BorderRadius.circular(DesignTokens.radiusXs),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E2638) : const Color(0xFFF1F5F9),
-          borderRadius: DesignTokens.borderSm,
-          border: Border.all(color: AppColors.border(isDark)),
+          color: palette.raised(isDark),
+          borderRadius: BorderRadius.circular(DesignTokens.radiusXs),
+          border: Border.all(color: palette.border(isDark)),
         ),
         child: Text(
           label,
-          style: TextStyle(
+          style: fontCombo.bodyStyleBuilder(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary(isDark),
+            color: palette.textSecondary(isDark),
           ),
         ),
       ),
     );
   }
 }
-

@@ -259,7 +259,9 @@ class TopNavBar extends ConsumerWidget implements PreferredSizeWidget {
                           fontWeight: FontWeight.w700,
                           color: palette.id == ThemePaletteId.wineAndSand
                               ? const Color(0xFF380811)
-                              : Colors.white,
+                              : (palette.id == ThemePaletteId.blaze
+                                  ? const Color(0xFF0A0A0A)
+                                  : Colors.white),
                         ),
                       ),
                     ),

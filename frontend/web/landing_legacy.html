@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GimXSoft — Never Chase Gym Fees Again | Simple Indian Gym Software</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#EA580C',      // Signature Athletic Orange
+              orangeLight: '#F97316', // Vibrant Amber 500
+              orangeDark: '#C2410C',  // Deep Rust 700
+              dark: '#0B0D12',        // Obsidian Void
+              carbon: '#12151D',      // Elevated Card Surface
+              surface: '#181C26',     // Raised Component
+              elevated: '#202634',    // Hover / Active
+              border: 'rgba(255, 255, 255, 0.08)',
+              borderFocus: 'rgba(234, 88, 12, 0.45)',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '"Plus Jakarta Sans"', '-apple-system', 'sans-serif'],
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Clean graphite scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0D12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #202634;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #EA580C;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Zeus 2D Muscular Breathing Animation */
+    @keyframes zeusBreathe {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 25px rgba(234, 88, 12, 0.35));
+      }
+      50% {
+        transform: translateY(-8px) scale(1.02);
+        filter: drop-shadow(0 0 50px rgba(234, 88, 12, 0.65));
+      }
+    }
+    .animate-zeus-breathe {
+      animation: zeusBreathe 4.2s ease-in-out infinite;
+    }
+
+    /* Lightning Pulse Keyframe */
+    @keyframes lightningPulse {
+      0%, 100% { opacity: 0; }
+      5% { opacity: 0.9; }
+      10% { opacity: 0.2; }
+      15% { opacity: 1; }
+      25% { opacity: 0; }
+    }
+    .animate-lightning {
+      animation: lightningPulse 5s infinite;
+    }
+
+    .glass-card {
+      background: rgba(18, 21, 29, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-hover {
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(234, 88, 12, 0.4);
+      transform: translateY(-3px);
+      background: rgba(24, 28, 38, 0.95);
+      box-shadow: 0 14px 35px -10px rgba(234, 88, 12, 0.15);
+    }
+    .hero-grid {
+      background-image: radial-gradient(rgba(234, 88, 12, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: 0 0;
+    }
+
+    /* Light Mode Overrides */
+    .light-theme {
+      background-color: #FAF7F2 !important;
+      color: #171717 !important;
+    }
+    .light-theme .glass-card {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important;
+    }
+    .light-theme .text-white {
+      color: #171717 !important;
+    }
+    .light-theme .text-slate-300, .light-theme .text-slate-400 {
+      color: #525252 !important;
+    }
+    .light-theme .bg-brand-surface {
+      background-color: #F4F4F5 !important;
+    }
+    .light-theme .bg-brand-carbon {
+      background-color: #ECEAE5 !important;
+    }
+    .light-theme .border-white\/10, .light-theme .border-white\/5 {
+      border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+  </style>
+</head>
+
+<body class="bg-brand-dark text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-orange selection:text-white" id="page-body">
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-200" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mt-3 py-2.5 px-4 sm:px-5 glass-card rounded-2xl flex items-center justify-between border border-white/10 shadow-lg">
+        
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center space-x-2.5 group">
+          <div class="w-8 h-8 rounded-xl bg-brand-orange flex items-center justify-center text-white text-sm font-semibold shadow-md shadow-brand-orange/20">
+            <i class="fa-solid fa-dumbbell"></i>
+          </div>
+          <div>
+            <span class="font-bold text-base tracking-tight text-white font-display">GimXSoft</span>
+            <span class="hidden sm:inline-block text-[10px] uppercase tracking-wider text-slate-400 ml-2 border-l border-white/10 pl-2">Indian Gym CRM</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links (Smooth Anchor Scrolling) -->
+        <nav class="hidden md:flex items-center space-x-7 text-xs font-medium text-slate-300">
+          <a href="#how" class="nav-link hover:text-brand-orangeLight transition-colors">How it works</a>
+          <a href="#features" class="nav-link hover:text-brand-orangeLight transition-colors">Features</a>
+          <a href="#whatsapp" class="nav-link hover:text-brand-orangeLight transition-colors">WhatsApp CRM</a>
+          <a href="#pricing" class="nav-link hover:text-brand-orangeLight transition-colors">Pricing</a>
+          <a href="#faq" class="nav-link hover:text-brand-orangeLight transition-colors">FAQ</a>
+        </nav>
+
+        <!-- Right Action CTAs -->
+        <div class="flex items-center space-x-3">
+          <a href="https://wa.me/918374386604?text=Hi%2C+I%27m+interested+in+GimXSoft+for+my+gym" target="_blank" class="hidden lg:inline-flex items-center text-xs font-medium text-emerald-400 hover:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 transition-colors">
+            <i class="fa-brands fa-whatsapp mr-1.5 text-emerald-400"></i>
+            <span>+91 83743 86604</span>
+          </a>
+          <a href="/login" class="inline-flex items-center text-xs font-medium text-slate-200 hover:text-white px-3 py-1.5 rounded-xl border border-white/10 hover:border-white/20 transition-colors bg-white/5">
+            <i class="fa-solid fa-right-to-bracket mr-1.5 text-brand-orangeLight"></i>
+            <span>Log in</span>
+          </a>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-xl border border-white/10 hover:border-white/20 transition-colors bg-white/5 flex items-center justify-center text-slate-300 hover:text-white" title="Toggle Light / Dark Mode">
+            <i id="themeToggleIcon" class="fa-solid fa-sun text-xs text-amber-400"></i>
+          </button>
+          <button onclick="openTrialModal()" class="px-4 py-1.5 rounded-xl bg-brand-orange hover:bg-brand-orangeLight text-white text-xs font-semibold transition-all shadow-md shadow-brand-orange/25 hover:shadow-brand-orange/40">
+            Start 1-Month Free Trial →
+          </button>
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white p-1.5" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobileMenu" class="hidden md:hidden glass-card rounded-2xl mt-2 p-5 border border-white/10 flex flex-col space-y-3 text-left shadow-2xl">
+        <a href="#how" onclick="closeMobileMenu()" class="text-xs text-slate-300 py-1 hover:text-brand-orangeLight">How it works</a>
+        <a href="#features" onclick="closeMobileMenu()" class="text-xs text-slate-300 py-1 hover:text-brand-orangeLight">Features</a>
+        <a href="#whatsapp" onclick="closeMobileMenu()" class="text-xs text-slate-300 py-1 hover:text-brand-orangeLight">WhatsApp CRM</a>
+        <a href="#pricing" onclick="closeMobileMenu()" class="text-xs text-slate-300 py-1 hover:text-brand-orangeLight">Pricing</a>
+        <a href="#faq" onclick="closeMobileMenu()" class="text-xs text-slate-300 py-1 hover:text-brand-orangeLight">FAQ</a>
+        <div class="pt-3 border-t border-white/10 flex flex-col space-y-2">
+          <a href="https://wa.me/918374386604?text=Hi%2C+I%27m+interested+in+GimXSoft+for+my+gym" target="_blank" class="text-xs text-emerald-400 py-1 font-semibold flex items-center space-x-2">
+            <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+            <span>Connect on WhatsApp: +91 83743 86604</span>
+          </a>
+          <a href="/login" class="text-xs text-brand-orangeLight py-1 font-semibold flex items-center space-x-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Log in / Gym Dashboard</span>
+          </a>
+          <button onclick="closeMobileMenu(); openTrialModal()" class="w-full text-center py-2.5 bg-brand-orange hover:bg-brand-orangeLight text-white text-xs font-semibold rounded-xl">
+            Start 1-Month Free Trial (No Card Needed)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section class="relative min-h-[92vh] pt-32 pb-20 flex items-center justify-center hero-grid">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left: Punchy Gym Owner Value Proposition -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          
+          <!-- Category Indicator Pill -->
+          <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-surface border border-white/10 text-xs text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-medium tracking-wide">Simple Gym Management Software Built for Indian Gyms</span>
+          </div>
+
+          <!-- Main Headline (Inspired by reference focus) -->
+          <h1 class="text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] font-display">
+            Never chase gym fees again.
+            <span class="block text-brand-orangeLight mt-1 font-semibold">Members forget. GimXSoft collects.</span>
+          </h1>
+
+          <!-- Body Description -->
+          <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+            Members forget to pay. Then they quietly stop coming. GimXSoft automatically sends friendly WhatsApp dues reminders with direct UPI pay links, tracks contactless QR door check-ins, and keeps your members active while you run the floor.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+            <button onclick="openTrialModal()" class="w-full sm:w-auto px-6 py-3 bg-brand-orange hover:bg-brand-orangeLight text-white font-semibold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center space-x-2 shadow-lg shadow-brand-orange/30 hover:scale-[1.02]">
+              <i class="fa-solid fa-gift"></i>
+              <span>Start 1-Month Free Trial →</span>
+            </button>
+            <a href="https://wa.me/918374386604?text=Hi%2C+I%27m+interested+in+GimXSoft+for+my+gym" target="_blank" class="w-full sm:w-auto px-5 py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-medium rounded-xl transition-all flex items-center justify-center space-x-2">
+              <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+              <span>WhatsApp: +91 83743 86604</span>
+            </a>
+          </div>
+
+          <!-- Zero-Risk Commitments Row -->
+          <div class="pt-5 border-t border-white/10 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-slate-300">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+              <span class="font-medium">1 Month Free Trial</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-credit-card-slash text-sky-400 text-sm"></i>
+              <span>No card needed today</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-rotate-left text-brand-orangeLight text-sm"></i>
+              <span>Cancel anytime</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-indian-rupee-sign text-amber-400 text-sm"></i>
+              <span class="text-slate-400">₹2,000 / mo after trial</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 2D Zeus Thunder Animation Stage -->
+        <div class="lg:col-span-6 relative w-full h-[460px] sm:h-[520px] lg:h-[560px] flex items-center justify-center">
+          <div id="zeus-container" class="relative w-full h-full flex items-center justify-center cursor-pointer select-none group">
+            
+            <!-- Ambient Storm Radial Glow -->
+            <div id="zeus-ambient-glow" class="absolute inset-0 pointer-events-none opacity-45 transition-opacity duration-300 bg-[radial-gradient(circle_at_68%_25%,rgba(234,88,12,0.35)_0%,rgba(0,0,0,0)_65%)]"></div>
+
+            <!-- Lightning Canvas -->
+            <canvas id="thunder-canvas" class="absolute inset-0 z-20 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Zeus 2D Character -->
+            <div id="zeus-wrapper" class="relative z-10 h-full w-full flex items-center justify-center pointer-events-none p-4">
+              <img id="zeus-img" src="assets/images/zeus_white.png" alt="Muscular Zeus Athletic Power" class="max-h-[92%] max-w-[92%] object-contain filter drop-shadow-[0_0_35px_rgba(234,88,12,0.45)] transition-all duration-300 animate-zeus-breathe select-none">
+            </div>
+          </div>
+
+          <!-- Floating Badge 1: Live Check-in -->
+          <div class="absolute -top-3 -left-3 sm:top-6 sm:-left-4 z-20 glass-card p-3.5 rounded-2xl border border-white/10 shadow-xl max-w-[210px] hidden sm:block pointer-events-none">
+            <div class="flex items-center space-x-2.5 mb-1.5">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">QR Door Scanner</p>
+                <p class="text-xs font-semibold text-white">Live occupancy</p>
+              </div>
+            </div>
+            <div class="flex items-baseline space-x-1.5">
+              <span class="text-xl font-bold text-white tabular-nums">42</span>
+              <span class="text-[11px] text-slate-400">/ 120 on floor</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div class="bg-brand-orange h-full w-[35%]"></div>
+            </div>
+          </div>
+
+          <!-- Floating Badge 2: Automated WhatsApp Dues Notice -->
+          <div class="absolute -bottom-4 -right-2 sm:bottom-6 sm:-right-4 z-20 glass-card p-3.5 rounded-2xl border border-white/10 shadow-xl max-w-[230px] hidden sm:block pointer-events-none">
+            <div class="flex items-center space-x-2.5 mb-1.5">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Meta Cloud API</p>
+                <p class="text-xs font-semibold text-white">WhatsApp Nudge</p>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">
+              "Hi Rahul 👋 Your Monthly Plan expires tomorrow. Tap to renew via UPI: gimx.in/pay"
+            </p>
+            <div class="mt-2 pt-1.5 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400">
+              <span>Status</span>
+              <span class="text-emerald-400 font-semibold flex items-center">
+                <i class="fa-solid fa-check-double mr-1"></i> Paid ₹2,000
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SECTION: FOUR HEADACHES, GONE (Inspired by GymCRM) ================= -->
+  <section id="features" class="py-20 relative bg-brand-dark/95 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-semibold text-brand-orangeLight tracking-wide uppercase px-3 py-1 rounded-full bg-brand-orange/10 border border-brand-orange/20">
+          What It Does
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-3 font-display">
+          Four headaches, gone.
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-2">
+          No complicated enterprise clutter. Just the four critical operations that keep members paying and returning.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Headache 1: Fees & dues -->
+        <div class="glass-card glass-card-hover rounded-2xl p-7 border border-white/10 relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-brand-orangeLight uppercase tracking-wider">Fees & Dues</span>
+              <div class="w-8 h-8 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center text-sm">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Get paid without asking twice.</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+              GimXSoft automatically sends WhatsApp messages before a member's plan expires with a direct UPI payment link. They tap, pay, and the money lands straight into your bank account while you run the gym floor.
+            </p>
+          </div>
+          <!-- Visual Snippet -->
+          <div class="bg-black/40 rounded-xl p-3.5 border border-white/5 font-mono text-xs">
+            <p class="text-slate-400 text-[11px] mb-1">WhatsApp message to member:</p>
+            <p class="text-emerald-400 font-sans">
+              "Hi Karan 👋 Your Monthly Plan expires tomorrow. Renew in 1 tap: <span class="underline text-brand-orangeLight">upi.gimxsoft.in/pay</span>"
+            </p>
+          </div>
+        </div>
+
+        <!-- Headache 2: Check-ins -->
+        <div class="glass-card glass-card-hover rounded-2xl p-7 border border-white/10 relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Check-ins</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Spot a drop-off early.</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+              Members scan a QR code at your desk or turnstile gate. GimXSoft immediately flags who hasn't shown up in 7 days so you can send a gentle WhatsApp check-in and win them back before they quit.
+            </p>
+          </div>
+          <!-- Visual Snippet -->
+          <div class="bg-black/40 rounded-xl p-3.5 border border-white/5 flex items-center justify-between text-xs">
+            <div class="flex items-center space-x-2.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span class="text-slate-300">Marcus Vance • Last visited 8 days ago</span>
+            </div>
+            <span class="text-[11px] text-brand-orangeLight font-semibold">1-Tap Re-engage</span>
+          </div>
+        </div>
+
+        <!-- Headache 3: Enquiries -->
+        <div class="glass-card glass-card-hover rounded-2xl p-7 border border-white/10 relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-sky-400 uppercase tracking-wider">Enquiries</span>
+              <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-filter"></i>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">No walk-in goes cold.</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+              Walk-ins, phone inquiries, and Instagram leads land in one simple visual list with scheduled follow-up dates. GimXSoft tells your front desk team exactly who to call today to convert inquiries into paying members.
+            </p>
+          </div>
+          <!-- Visual Snippet -->
+          <div class="bg-black/40 rounded-xl p-3.5 border border-white/5 flex items-center justify-between text-xs">
+            <span class="text-slate-300">Today's follow-ups: 4 walk-ins scheduled</span>
+            <span class="text-emerald-400 font-semibold">100% on schedule</span>
+          </div>
+        </div>
+
+        <!-- Headache 4: Members -->
+        <div class="glass-card glass-card-hover rounded-2xl p-7 border border-white/10 relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-purple-400 uppercase tracking-wider">Members</span>
+              <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-users"></i>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Know every member in one tap.</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+              Their plan, what they owe, and when they last showed up — all on one screen. Filter by active, on hold, or about to lapse, so nobody ever slips through the cracks.
+            </p>
+          </div>
+          <!-- Visual Snippet -->
+          <div class="bg-black/40 rounded-xl p-3.5 border border-white/5 flex items-center justify-between text-xs">
+            <span class="text-slate-300">921 Members • 96.8% Active Retention</span>
+            <span class="text-brand-orangeLight font-semibold">0 Dues Slippage</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION: HOW IT WORKS (Up and running by this evening) ================= -->
+  <section id="how" class="py-20 relative bg-brand-carbon/30 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-semibold text-brand-orangeLight tracking-wide uppercase px-3 py-1 rounded-full bg-brand-orange/10 border border-brand-orange/20">
+          Easy Setup
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-3 font-display">
+          Up and running by this evening.
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-2">
+          No hardware setup required to start. Setup takes 15 minutes.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Step 1 -->
+        <div class="glass-card rounded-2xl p-7 border border-white/10 relative">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange text-white font-bold text-base flex items-center justify-center mb-5 shadow-lg shadow-brand-orange/30">
+            1
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Add your members</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Upload your existing Excel or CSV spreadsheet, or enter members one by one. Names, phone numbers, joining dates, and plan expiry all transfer seamlessly.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="glass-card rounded-2xl p-7 border border-white/10 relative">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange text-white font-bold text-base flex items-center justify-center mb-5 shadow-lg shadow-brand-orange/30">
+            2
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Set your prices</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Add monthly, quarterly, annual, or personal training packages. Configure your UPI ID for direct, instant bank settlements with zero transaction cuts.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="glass-card rounded-2xl p-7 border border-white/10 relative">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange text-white font-bold text-base flex items-center justify-center mb-5 shadow-lg shadow-brand-orange/30">
+            3
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Let it do the chasing</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            GimXSoft automatically sends WhatsApp dues notices, dispatches tax invoices, and registers door check-ins while you focus on coaching and fitness.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION: DEDICATED WHATSAPP CRM ================= -->
+  <section id="whatsapp" class="py-20 relative bg-brand-dark/95 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left: Feature Details -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 font-semibold">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Meta Official Cloud Business Platform</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight font-display">
+            Automated WhatsApp Reminders with Direct UPI Links.
+          </h2>
+
+          <p class="text-sm text-slate-300 leading-relaxed font-normal">
+            Indian gym members check WhatsApp within 3 minutes. GimXSoft connects directly to the official Meta WhatsApp Cloud API so you never have to save member numbers on a front-desk mobile.
+          </p>
+
+          <div class="space-y-3 pt-2">
+            <div class="flex items-start space-x-3">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs mt-0.5">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-semibold text-white">Automated Expiry & Fee Dunning</h4>
+                <p class="text-xs text-slate-400 mt-0.5">7-day and 1-day reminders go out with instant UPI QR links. Cut renewal dropouts by over 40%.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-3">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs mt-0.5">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-semibold text-white">Instant Payment Receipts & Check-in Alerts</h4>
+                <p class="text-xs text-slate-400 mt-0.5">Every fee paid and QR scan generates an immediate WhatsApp receipt for the member.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-3">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs mt-0.5">
+                <i class="fa-solid fa-dumbbell"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-semibold text-white">Diet & Workout Routine PDF Sharing</h4>
+                <p class="text-xs text-slate-400 mt-0.5">Send tailored workout splits directly to athletes with zero app download friction.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 flex items-center space-x-4">
+            <button onclick="simulateIndividualWhatsAppMessage()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition-all shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Simulate Live WhatsApp Message</span>
+            </button>
+            <span class="text-xs text-slate-400" id="simStatus">Tap to test live dispatch</span>
+          </div>
+        </div>
+
+        <!-- Right: Interactive WhatsApp Message Simulator UI -->
+        <div class="lg:col-span-6">
+          <div class="glass-card rounded-3xl border border-white/10 p-5 shadow-2xl max-w-md mx-auto">
+            <!-- Simulated WhatsApp Phone Window -->
+            <div class="bg-[#111B21] rounded-2xl overflow-hidden border border-white/10 shadow-inner">
+              <!-- Chat Header -->
+              <div class="bg-[#202C33] px-4 py-3 flex items-center justify-between border-b border-white/5">
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-full bg-brand-orange text-white flex items-center justify-center text-xs font-semibold">
+                    GX
+                  </div>
+                  <div>
+                    <h5 class="text-xs font-semibold text-white flex items-center">
+                      <span>Titan Gym Official</span>
+                      <i class="fa-solid fa-circle-check text-emerald-400 text-[10px] ml-1.5" title="Verified Business"></i>
+                    </h5>
+                    <p class="text-[10px] text-emerald-400 font-medium">Meta Verified Business Account</p>
+                  </div>
+                </div>
+                <span class="text-[10px] text-slate-400 font-mono">#TF-1082</span>
+              </div>
+
+              <!-- Message Stream -->
+              <div class="p-4 space-y-3 min-h-[260px] bg-[#0B141A] text-xs" id="whatsappChatStream">
+                <!-- Message 1 -->
+                <div class="max-w-[85%] bg-[#202C33] text-slate-200 p-2.5 rounded-lg rounded-tl-none border border-white/5">
+                  <p class="text-[11px] font-semibold text-brand-orangeLight mb-1">Check-in Confirmed • Downtown Flagship</p>
+                  <p class="text-xs leading-relaxed">Hey Marcus! You just checked in at 07:14 AM. Your plan has 18 days remaining. Have an awesome workout today! 💪</p>
+                  <span class="block text-[9px] text-slate-400 text-right mt-1">07:14 AM <i class="fa-solid fa-check-double text-emerald-400 ml-1"></i></span>
+                </div>
+
+                <!-- Message 2: Renewal Notice -->
+                <div class="max-w-[85%] bg-[#202C33] text-slate-200 p-2.5 rounded-lg rounded-tl-none border border-white/5">
+                  <p class="text-[11px] font-semibold text-emerald-400 mb-1">Fee Renewal Notice</p>
+                  <p class="text-xs leading-relaxed">Hi Rahul! Your gym membership expires tomorrow. Tap below to renew instantly via UPI: <br><span class="text-brand-orangeLight underline">upi.gimxsoft.in/pay</span></p>
+                  <span class="block text-[9px] text-slate-400 text-right mt-1">07:15 AM <i class="fa-solid fa-check-double text-emerald-400 ml-1"></i></span>
+                </div>
+              </div>
+
+              <!-- Chat Input Bar -->
+              <div class="bg-[#202C33] p-2 flex items-center space-x-2 border-t border-white/5">
+                <input type="text" id="individualMsgInput" placeholder="Send WhatsApp message..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#111B21] border border-white/10 text-white text-xs placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                <button onclick="sendManualWhatsAppMsg()" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs transition-colors">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Customer: Marcus Vance (+91 98765 43210)</span>
+              <span class="text-emerald-400 font-semibold">1-Click Direct Delivery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION: FLAT PRICING (EXACTLY OUR INFORMATION) ================= -->
+  <section id="pricing" class="py-24 relative bg-brand-carbon/40 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-semibold text-brand-orangeLight tracking-wide uppercase px-3 py-1 rounded-full bg-brand-orange/10 border border-brand-orange/20">
+          Flat Pricing. No Surprises.
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-3 font-display">
+          1-Month Free Trial, Then ₹2,000 / Month Only
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-2">
+          No charge per member, no commissions, nothing extra added at checkout. Try free for 30 days. Cancel whenever you want and take your data with you.
+        </p>
+      </div>
+
+      <!-- Pricing Highlight Card (Modeled after reference format, with OUR EXACT DATA) -->
+      <div class="max-w-xl mx-auto">
+        <div class="glass-card rounded-3xl p-8 sm:p-10 border-2 border-brand-orange relative flex flex-col justify-between shadow-2xl shadow-brand-orange/20">
+          
+          <!-- Top Recommendation Badge -->
+          <div class="absolute -top-3.5 left-8 bg-brand-orange text-white font-bold text-xs uppercase tracking-wider px-3.5 py-1 rounded-full shadow-md">
+            Most Gyms Start Here
+          </div>
+
+          <div>
+            <!-- Header & Price -->
+            <div class="flex items-baseline justify-between pt-2 mb-4">
+              <div>
+                <span class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight font-display">₹2,000</span>
+                <span class="text-sm font-medium text-slate-400 ml-1">/ month</span>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs">
+                  1-Month Free Trial
+                </span>
+                <p class="text-[11px] text-slate-400 mt-1">₹0 due today</p>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 pb-5 border-b border-white/10 leading-relaxed">
+              Complete full-platform access for your entire gym. Includes Meta Cloud API WhatsApp automation, turnstiles, and member management.
+            </p>
+
+            <!-- Comprehensive Checklist -->
+            <ul class="text-xs sm:text-sm text-slate-200 space-y-3.5 my-6">
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>1-Month 100% Free Trial</strong> with full feature access</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Unlimited gym members</strong> & multi-staff logins</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Meta Cloud API WhatsApp automation</strong> & 1-on-1 dues notices</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>QR code & contactless RFID</strong> desk & turnstile check-ins</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Automated UPI payment links</strong>, receipts & GST tax invoices</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Walk-in enquiry CRM</strong> & lead pipeline follow-up board</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>7-Day workout routine splits builder</strong> & exercise library</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Member biometrics, BMI progress</strong> & body composition tracking</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>2D Zeus Thunder Engine</strong> with interactive electric flex visual stage</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 mr-3 shrink-0"></i>
+                <span><strong>Multi-branch management</strong> & real-time revenue analytics</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- CTA & Assurance -->
+          <div class="pt-4 border-t border-white/10 space-y-3">
+            <button onclick="openTrialModal()" class="w-full py-3.5 bg-brand-orange hover:bg-brand-orangeLight text-white font-bold text-sm rounded-xl transition-all shadow-xl shadow-brand-orange/30 hover:scale-[1.01]">
+              Start 1-Month Free Trial →
+            </button>
+            <p class="text-center text-[11px] text-slate-400">
+              No card needed · Pay only after 30 days · Cancel anytime in 1 click
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SECTION: FAQ (STRAIGHT ANSWERS) ================= -->
+  <section id="faq" class="py-20 relative bg-brand-dark/95 border-t border-white/5">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center mb-14">
+        <span class="text-xs font-semibold text-brand-orangeLight tracking-wide uppercase px-3 py-1 rounded-full bg-brand-orange/10 border border-brand-orange/20">
+          FAQ
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mt-3 font-display">
+          Straight answers.
+        </h2>
+        <p class="text-slate-400 text-xs sm:text-sm mt-2">
+          Everything you need to know about switching your gym to GimXSoft.
+        </p>
+      </div>
+
+      <!-- Accordion List -->
+      <div class="space-y-4" id="faqAccordion">
+        
+        <!-- Q1 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(1)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Will this replace my register book and Excel sheets?</h4>
+            <i id="faq-icon-1" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-1" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            Yes — that is the whole point. Load your members, set your plans, and WhatsApp reminders go out on their own. When you want a personal touch, send a WhatsApp in one tap. Most Indian gym owners drop their paper registers within the first week.
+          </p>
+        </div>
+
+        <!-- Q2 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(2)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">What does it cost after the 1-month free trial?</h4>
+            <i id="faq-icon-2" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-2" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            Your entire first month is 100% free. After 30 days, it is just ₹2,000 flat per month for your entire gym. That includes unlimited members, staff logins, WhatsApp reminders, and QR check-ins. No per-member fees, no commissions, no hidden charges. Cancel whenever you like.
+          </p>
+        </div>
+
+        <!-- Q3 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(3)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Do I need a credit card to sign up?</h4>
+            <i id="faq-icon-3" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-3" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            No. No credit card, debit card, or advance payment is required. You can register your gym and immediately start using all features for 30 days with zero payment.
+          </p>
+        </div>
+
+        <!-- Q4 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(4)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Can I bring my existing member list?</h4>
+            <i id="faq-icon-4" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-4" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            Yes. Upload an Excel or CSV file, or add members by hand. Member names, phone numbers, join dates, and plan expiry dates all transfer across in seconds.
+          </p>
+        </div>
+
+        <!-- Q5 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(5)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Do I need WhatsApp for this to work?</h4>
+            <i id="faq-icon-5" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-5" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            The CRM and QR check-in features work fully on their own. For automatic WhatsApp messages, GimXSoft connects to the official Meta WhatsApp Business Cloud API with your approved phone number, or you can use our verified gateway.
+          </p>
+        </div>
+
+        <!-- Q6 -->
+        <div class="glass-card rounded-2xl border border-white/10 p-5 cursor-pointer" onclick="toggleFaq(6)">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">What happens to my gym data if I leave?</h4>
+            <i id="faq-icon-6" class="fa-solid fa-plus text-xs text-brand-orangeLight transition-transform"></i>
+          </div>
+          <p id="faq-ans-6" class="hidden text-xs text-slate-300 mt-3 leading-relaxed border-t border-white/5 pt-3">
+            It stays 100% yours. You can download all your members, attendance records, payment history, and invoices as a CSV file before leaving. We hold your data securely for 30 days after cancellation so you never lose anything.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= CLOSING CTA BANNER ================= -->
+  <section class="py-20 relative bg-brand-carbon/60 border-t border-white/5 text-center">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 border border-brand-orange/30 shadow-2xl relative overflow-hidden">
+        
+        <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orangeLight flex items-center justify-center text-xl mx-auto mb-5">
+          <i class="fa-solid fa-dumbbell"></i>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
+          Put the paper register down.
+        </h2>
+        <p class="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto mt-3 leading-relaxed">
+          Set your gym up in 15 minutes. 30 days free, then ₹2,000/month flat. Message us on WhatsApp and we'll help you get started right away.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+          <button onclick="openTrialModal()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-orange hover:bg-brand-orangeLight text-white font-bold text-sm rounded-xl transition-all shadow-xl shadow-brand-orange/30 hover:scale-[1.02]">
+            Start 1-Month Free Trial →
+          </button>
+          <a href="https://wa.me/918374386604?text=Hi%2C+I%27m+interested+in+GimXSoft+for+my+gym" target="_blank" class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-xl transition-all flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/30">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Chat on WhatsApp (+91 83743 86604)</span>
+          </a>
+        </div>
+
+        <p class="text-[11px] text-slate-400 mt-5">
+          No credit card needed · Free 30-day trial · Setup in Hindi or English
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="py-12 border-t border-white/5 bg-brand-dark text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        
+        <div class="flex items-center space-x-3">
+          <div class="w-7 h-7 rounded-lg bg-brand-orange flex items-center justify-center text-white text-xs font-bold">
+            <i class="fa-solid fa-dumbbell"></i>
+          </div>
+          <div>
+            <span class="font-bold text-white text-sm">GimXSoft</span>
+            <span class="text-[11px] text-slate-500 ml-2">Smarter Fitness. Simpler Management.</span>
+            <div class="text-[11px] text-emerald-400 mt-1 flex items-center space-x-1.5">
+              <i class="fa-brands fa-whatsapp text-xs"></i>
+              <a href="https://wa.me/918374386604?text=Hi%2C+I%27m+interested+in+GimXSoft+for+my+gym" target="_blank" class="hover:underline">WhatsApp: +91 83743 86604</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+          <a href="#how" class="hover:text-white transition-colors">How it works</a>
+          <a href="#features" class="hover:text-white transition-colors">Features</a>
+          <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+          <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+          <a href="/login" class="hover:text-white transition-colors">Admin Log in</a>
+        </div>
+
+        <div class="text-right text-[11px] text-slate-500">
+          © 2026 GimXSoft Inc. All rights reserved. Built for Indian gyms.
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= TRIAL REGISTRATION MODAL ================= -->
+  <div id="trialModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full border border-white/20 shadow-2xl relative">
+      <button onclick="closeTrialModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="text-center mb-6">
+        <div class="w-10 h-10 rounded-xl bg-brand-orange/20 text-brand-orangeLight flex items-center justify-center text-lg mx-auto mb-3">
+          <i class="fa-solid fa-gift"></i>
+        </div>
+        <h3 class="text-xl font-bold text-white">Start 1-Month Free Trial</h3>
+        <p class="text-xs text-slate-400 mt-1">₹0 due today. No credit card needed. Full access to all modules for 30 days.</p>
+      </div>
+
+      <form onsubmit="handleTrialSubmit(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Gym / Fitness Club Name</label>
+          <input type="text" id="trialGymName" required placeholder="e.g. Iron Forge Fitness" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Your Full Name</label>
+          <input type="text" id="trialOwnerName" required placeholder="e.g. Vikramaditya Singh" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">WhatsApp Mobile Number</label>
+          <input type="tel" id="trialPhone" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Email Address</label>
+          <input type="email" id="trialEmail" required placeholder="owner@ironforge.com" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-brand-orange hover:bg-brand-orangeLight text-white font-bold text-xs rounded-xl transition-all shadow-lg shadow-brand-orange/30">
+          Claim 1-Month Free Trial (₹0) →
+        </button>
+
+        <p class="text-center text-[10px] text-slate-400">
+          Already an existing admin or customer? <a href="/login" class="text-brand-orangeLight underline">Sign in →</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // Smooth scrolling for all navigation anchors with navbar offset
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#' || targetId === '') return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          const headerOffset = 76;
+          const elementPosition = targetEl.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.add('hidden');
+    }
+
+    // Modal controls
+    function openTrialModal() {
+      const modal = document.getElementById('trialModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeTrialModal() {
+      const modal = document.getElementById('trialModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function handleTrialSubmit(e) {
+      e.preventDefault();
+      alert('Congratulations! Your 1-Month Free Trial for ' + document.getElementById('trialGymName').value + ' has been activated. Redirecting to your dashboard...');
+      window.location.href = '/login';
+    }
+
+    // FAQ Accordion Toggle
+    function toggleFaq(index) {
+      const ans = document.getElementById('faq-ans-' + index);
+      const icon = document.getElementById('faq-icon-' + index);
+      if (ans.classList.contains('hidden')) {
+        ans.classList.remove('hidden');
+        icon.classList.remove('fa-plus');
+        icon.classList.add('fa-minus');
+      } else {
+        ans.classList.add('hidden');
+        icon.classList.remove('fa-minus');
+        icon.classList.add('fa-plus');
+      }
+    }
+
+    // Theme Toggle (Dark / Light)
+    let isDarkTheme = true;
+    function toggleTheme() {
+      isDarkTheme = !isDarkTheme;
+      const body = document.getElementById('page-body');
+      const icon = document.getElementById('themeToggleIcon');
+      const zeusImg = document.getElementById('zeus-img');
+
+      if (!isDarkTheme) {
+        body.classList.add('light-theme');
+        icon.classList.remove('fa-sun');
+        icon.classList.add('fa-moon');
+        if (zeusImg) zeusImg.src = 'assets/images/zeus_black.png';
+      } else {
+        body.classList.remove('light-theme');
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun');
+        if (zeusImg) zeusImg.src = 'assets/images/zeus_white.png';
+      }
+    }
+
+    // Simulate WhatsApp Message
+    function simulateIndividualWhatsAppMessage() {
+      const stream = document.getElementById('whatsappChatStream');
+      const status = document.getElementById('simStatus');
+      status.innerText = 'Dispatching message...';
+
+      setTimeout(() => {
+        const msg = document.createElement('div');
+        msg.className = 'max-w-[85%] bg-[#202C33] text-slate-200 p-2.5 rounded-lg rounded-tl-none border border-white/5 animate-pulse';
+        msg.innerHTML = '<p class="text-[11px] font-semibold text-emerald-400 mb-1">Live Payment Confirmation</p><p class="text-xs leading-relaxed">Payment of ₹2,000 via UPI received. Membership active until Dec 2026. Receipt dispatched! ⚡</p><span class="block text-[9px] text-slate-400 text-right mt-1">Just now <i class="fa-solid fa-check-double text-emerald-400 ml-1"></i></span>';
+        stream.appendChild(msg);
+        stream.scrollTop = stream.scrollHeight;
+        status.innerText = 'Delivered to member on WhatsApp!';
+      }, 700);
+    }
+
+    function sendManualWhatsAppMsg() {
+      const input = document.getElementById('individualMsgInput');
+      if (!input.value.trim()) return;
+      const stream = document.getElementById('whatsappChatStream');
+      const msg = document.createElement('div');
+      msg.className = 'max-w-[85%] ml-auto bg-[#005C4B] text-white p-2.5 rounded-lg rounded-tr-none text-xs';
+      msg.innerHTML = '<p>' + input.value + '</p><span class="block text-[9px] text-emerald-200 text-right mt-1">Just now <i class="fa-solid fa-check-double ml-1"></i></span>';
+      stream.appendChild(msg);
+      input.value = '';
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    // ================= 2D ZEUS THUNDER CANVAS =================
+    const thunderCanvas = document.getElementById('thunder-canvas');
+    if (thunderCanvas) {
+      const tCtx = thunderCanvas.getContext('2d');
+      function resizeThunder() {
+        thunderCanvas.width = thunderCanvas.offsetWidth * (window.devicePixelRatio || 1);
+        thunderCanvas.height = thunderCanvas.offsetHeight * (window.devicePixelRatio || 1);
+      }
+      window.addEventListener('resize', resizeThunder);
+      resizeThunder();
+
+      function drawLightningBolt() {
+        tCtx.clearRect(0, 0, thunderCanvas.width, thunderCanvas.height);
+        tCtx.save();
+        tCtx.strokeStyle = '#F97316';
+        tCtx.shadowColor = '#EA580C';
+        tCtx.shadowBlur = 25;
+        tCtx.lineWidth = 3;
+        tCtx.beginPath();
+        let curX = thunderCanvas.width * 0.65;
+        let curY = thunderCanvas.height * 0.15;
+        tCtx.moveTo(curX, curY);
+
+        while (curY < thunderCanvas.height * 0.85) {
+          curX += (Math.random() - 0.5) * 45;
+          curY += Math.random() * 35 + 10;
+          tCtx.lineTo(curX, curY);
+        }
+        tCtx.stroke();
+        tCtx.restore();
+
+        setTimeout(() => {
+          tCtx.clearRect(0, 0, thunderCanvas.width, thunderCanvas.height);
+        }, 120);
+      }
+
+      setInterval(() => {
+        if (Math.random() > 0.4) {
+          drawLightningBolt();
+        }
+      }, 3500);
+
+      document.getElementById('zeus-container')?.addEventListener('click', drawLightningBolt);
+    }
+  </script>
+
+</body>
+</html>

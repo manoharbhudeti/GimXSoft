@@ -80,6 +80,9 @@ class _AppButtonState extends State<AppButton> {
         if (AppColors.activePalette.id == ThemePaletteId.wineAndSand) {
           bgColor = _isHovered ? const Color(0xFFFAF7F2) : const Color(0xFFF7F4EE);
           textColor = const Color(0xFF380811);
+        } else if (AppColors.activePalette.id == ThemePaletteId.blaze) {
+          bgColor = _isHovered ? AppColors.activePalette.primaryHover : AppColors.activePalette.primary;
+          textColor = const Color(0xFF0A0A0A);
         } else if (isDark) {
           // Off-white from the ramp with dark text (heydamir/unslop recommendation for dark themes)
           bgColor = _isHovered ? const Color(0xFFFFFFFF) : const Color(0xFFEDEDED);
@@ -138,13 +141,17 @@ class _AppButtonState extends State<AppButton> {
           Icon(widget.icon, size: 16, color: textColor),
           const SizedBox(width: 8),
         ],
-        Text(
-          widget.text,
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w500, // Two weights: 400 and 500
-            letterSpacing: 0,
-            color: textColor,
+        Flexible(
+          child: Text(
+            widget.text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w500, // Two weights: 400 and 500
+              letterSpacing: 0,
+              color: textColor,
+            ),
           ),
         ),
         if (widget.trailingIcon != null && !widget.isLoading) ...[

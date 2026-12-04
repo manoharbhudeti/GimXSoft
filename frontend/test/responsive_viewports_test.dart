@@ -99,7 +99,7 @@ void main() {
       expect(find.text('Wine Red + Light Sand'), findsOneWidget);
       expect(find.text('Orange + Milk'), findsOneWidget);
       expect(find.text('Midnight Indigo + Vanilla'), findsOneWidget);
-      expect(find.text('Blaze Orange + Black'), findsOneWidget);
+      expect(find.text('Mustard + Black'), findsOneWidget);
 
       // Check font combinations rendered
       expect(find.text('Syne + DM Mono'), findsOneWidget);

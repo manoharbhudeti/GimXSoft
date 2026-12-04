@@ -118,7 +118,11 @@ class AppTheme {
       colorScheme: ColorScheme(
         brightness: isDark ? Brightness.dark : Brightness.light,
         primary: palette.primary,
-        onPrimary: palette.id == ThemePaletteId.wineAndSand ? const Color(0xFF380811) : Colors.white,
+        onPrimary: palette.id == ThemePaletteId.wineAndSand
+            ? const Color(0xFF380811)
+            : (ThemeData.estimateBrightnessForColor(palette.primary) == Brightness.light
+                ? const Color(0xFF0A0A0A)
+                : Colors.white),
         secondary: AppColors.secondary,
         onSecondary: Colors.white,
         surface: palette.surface(isDark),

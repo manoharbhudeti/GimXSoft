@@ -62,13 +62,13 @@ void main() {
       expect(midnight.palette.primary, equals(const Color(0xFF4F46E5)));
       expect(midnight.palette.lightBackground, equals(const Color(0xFFFDFBF7)));
 
-      // 6. Blaze Orange + Black
+      // 6. Mustard + Black
       final blaze = AppIndependentTheme.blaze;
-      expect(blaze.name, equals('Blaze Orange + Black'));
-      expect(blaze.primaryColorName, equals('Blaze Orange'));
+      expect(blaze.name, equals('Mustard + Black'));
+      expect(blaze.primaryColorName, equals('Mustard'));
       expect(blaze.backgroundColorName, equals('Black'));
       expect(blaze.isDark, isTrue);
-      expect(blaze.palette.primary, equals(const Color(0xFFFF5722)));
+      expect(blaze.palette.primary, equals(const Color(0xFFE1AD01)));
       expect(blaze.palette.darkBackground, equals(const Color(0xFF0A0A0A)));
     });
 
@@ -227,7 +227,7 @@ void main() {
       expect(find.text('Wine Red + Light Sand'), findsOneWidget);
       expect(find.text('Orange + Milk'), findsOneWidget);
       expect(find.text('Midnight Indigo + Vanilla'), findsOneWidget);
-      expect(find.text('Blaze Orange + Black'), findsOneWidget);
+      expect(find.text('Mustard + Black'), findsOneWidget);
 
       // Verify Color Pairings Description text
       expect(find.text('Athletic Orange  •  Porcelain White'), findsOneWidget);
@@ -235,7 +235,7 @@ void main() {
       expect(find.text('Wine Red  •  Light Sand'), findsOneWidget);
       expect(find.text('Orange  •  Milk'), findsOneWidget);
       expect(find.text('Midnight Indigo  •  Vanilla'), findsOneWidget);
-      expect(find.text('Blaze Orange  •  Black'), findsOneWidget);
+      expect(find.text('Mustard  •  Black'), findsOneWidget);
 
       // Verify 5 Typography Combinations
       expect(find.text('Syne + DM Mono'), findsOneWidget);
@@ -326,11 +326,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // First change theme to Blaze Orange + Black
-      await tester.tap(find.text('Blaze Orange + Black'));
+      // First change theme to Mustard + Black
+      await tester.tap(find.text('Mustard + Black'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle(const Duration(seconds: 5));
-      expect(find.text('Active: Blaze Orange + Black'), findsOneWidget);
+      expect(find.text('Active: Mustard + Black'), findsOneWidget);
 
       // Now click Reset to Defaults
       await tester.tap(find.text('Reset to Defaults'));

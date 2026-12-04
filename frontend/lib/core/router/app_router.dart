@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/attendance/attendance_terminal_view.dart';
 import '../../features/auth/auth_provider.dart';
 import '../../features/auth/login_view.dart';
+import '../../features/auth/signup_view.dart';
 import '../../features/branches/branches_view.dart';
 import '../../features/dashboard/dashboard_view.dart';
 import '../../features/landing/landing_view.dart';
@@ -26,7 +27,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       final isAuth = authState.isAuthenticated;
-      final isLoggingIn = state.matchedLocation == '/login';
+      final isLoggingIn = state.matchedLocation == '/login' ||
+          state.matchedLocation == '/signup' ||
+          state.matchedLocation == '/register';
       final isLanding = state.matchedLocation == '/' || state.matchedLocation == '/landing';
 
       if (isLanding) {
@@ -52,6 +55,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginView(),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignupView(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const SignupView(),
       ),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),

@@ -38,7 +38,7 @@ class AppSidebar extends ConsumerWidget {
       currentPath = GoRouterState.of(context).matchedLocation;
     } catch (_) {}
 
-    final width = isCollapsed ? 64.0 : 256.0;
+    final width = isCollapsed ? 64.0 : 240.0;
 
     return AnimatedContainer(
       duration: DesignTokens.durationNormal,
@@ -84,7 +84,9 @@ class AppSidebar extends ConsumerWidget {
                               Icons.fitness_center_rounded,
                               color: palette.id == ThemePaletteId.wineAndSand
                                   ? const Color(0xFF380811)
-                                  : Colors.white,
+                                  : (palette.id == ThemePaletteId.blaze
+                                      ? const Color(0xFF0A0A0A)
+                                      : Colors.white),
                               size: 16,
                             ),
                           ),
@@ -151,7 +153,9 @@ class AppSidebar extends ConsumerWidget {
                           Icons.fitness_center_rounded,
                           color: palette.id == ThemePaletteId.wineAndSand
                               ? const Color(0xFF380811)
-                              : Colors.white,
+                              : (palette.id == ThemePaletteId.blaze
+                                  ? const Color(0xFF0A0A0A)
+                                  : Colors.white),
                           size: 16,
                         ),
                       ),
@@ -325,15 +329,22 @@ class _SidebarTileState extends State<_SidebarTile> {
           ),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
             border: widget.isActive
-                ? Border.all(color: widget.palette.border(isDark).withOpacity(0.35), width: 1)
+                ? Border(
+                    left: BorderSide(
+                      color: widget.palette.id == ThemePaletteId.wineAndSand
+                          ? const Color(0xFFF7F4EE)
+                          : widget.palette.primary,
+                      width: 2.5,
+                    ),
+                  )
                 : null,
           ),
           child: Row(
             mainAxisAlignment: widget.isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
-              Icon(widget.item.icon, size: 16, color: iconColor),
+              Icon(widget.item.icon, size: 17, color: iconColor),
               if (!widget.isCollapsed) ...[
                 const SizedBox(width: DesignTokens.space10),
                 Expanded(
@@ -348,6 +359,28 @@ class _SidebarTileState extends State<_SidebarTile> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (widget.item.badgeCount != null && widget.item.badgeCount! > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: widget.palette.id == ThemePaletteId.wineAndSand
+                          ? const Color(0xFFF7F4EE)
+                          : widget.palette.primary,
+                      borderRadius: BorderRadius.circular(DesignTokens.radiusXs),
+                    ),
+                    child: Text(
+                      '${widget.item.badgeCount}',
+                      style: widget.fontCombo.bodyStyleBuilder(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: widget.palette.id == ThemePaletteId.wineAndSand
+                            ? const Color(0xFF380811)
+                            : (widget.palette.id == ThemePaletteId.blaze
+                                ? const Color(0xFF0A0A0A)
+                                : Colors.white),
+                      ),
+                    ),
+                  ),
               ],
             ],
           ),
