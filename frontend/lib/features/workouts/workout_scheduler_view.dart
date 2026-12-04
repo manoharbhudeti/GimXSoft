@@ -153,7 +153,7 @@ class _WorkoutSchedulerViewState extends ConsumerState<WorkoutSchedulerView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Configure weekly training splits, rest days, and automated WhatsApp delivery for individual members.',
+                      'Configure weekly training splits, rest days, and automated Firebase push delivery for individual members.',
                       style: TextStyle(fontSize: 14, color: AppColors.textSecondary(isDark)),
                     ),
                   ],
@@ -272,7 +272,7 @@ class _WorkoutSchedulerViewState extends ConsumerState<WorkoutSchedulerView> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'WhatsApp Delivery Time: ${item.scheduledDeliveryTime}',
+                              'Push Notification Time: ${item.scheduledDeliveryTime}',
                               style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 8),
@@ -305,8 +305,8 @@ class _WorkoutSchedulerViewState extends ConsumerState<WorkoutSchedulerView> {
                                     final ok = await ref.read(workoutActionProvider).triggerWorkoutDeliveryNow(item.id);
                                     if (ok) {
                                       ref.read(toastProvider.notifier).success(
-                                            'Workout Sent via WhatsApp',
-                                            message: 'Dispatched "${item.routineTitle}" to member.',
+                                            'Workout Push Sent via FCM',
+                                            message: 'Dispatched "${item.routineTitle}" notification to member.',
                                           );
                                     }
                                   },

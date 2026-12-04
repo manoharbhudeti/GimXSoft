@@ -16,11 +16,16 @@ public class MembersController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
     private readonly ICurrentTenantService _tenantService;
+    private readonly INotificationDispatchService? _dispatchService;
 
-    public MembersController(ApplicationDbContext context, ICurrentTenantService tenantService)
+    public MembersController(
+        ApplicationDbContext context,
+        ICurrentTenantService tenantService,
+        INotificationDispatchService? dispatchService = null)
     {
         _context = context;
         _tenantService = tenantService;
+        _dispatchService = dispatchService;
     }
 
     [HttpGet]
@@ -295,7 +300,40 @@ public class MembersController : ControllerBase
             }
         }
 
+        _context.NotificationPreferences.Add(new NotificationPreference
+        {
+            TenantId = tenantId,
+            MemberId = member.Id
+        });
+        _context.NotificationConsents.Add(new NotificationConsent
+        {
+            TenantId = tenantId,
+            MemberId = member.Id,
+            HasConsented = true,
+            ConsentSource = "Member CRM Onboarding"
+        });
+
         await _context.SaveChangesAsync();
+
+        if (_dispatchService != null)
+        {
+            await _dispatchService.TriggerWorkflowAsync(
+                tenantId,
+                NotificationAutomationWorkflow.NewMemberWelcome,
+                member,
+                idempotencyKey: $"Welcome:{member.Id}"
+            );
+
+            if (member.AssignedTrainerId.HasValue)
+            {
+                await _dispatchService.TriggerWorkflowAsync(
+                    tenantId,
+                    NotificationAutomationWorkflow.TrainerAssignment,
+                    member,
+                    idempotencyKey: $"TrainerAssign:{member.Id}:{member.AssignedTrainerId.Value}"
+                );
+            }
+        }
 
         return CreatedAtAction(nameof(GetMemberById), new { id = member.Id }, new MemberDto(
             member.Id,
@@ -331,6 +369,7 @@ public class MembersController : ControllerBase
         var member = await _context.Members.FindAsync(id);
         if (member == null) return NotFound(new { message = "Member not found." });
 
+        var previousTrainerId = member.AssignedTrainerId;
         member.BranchId = request.BranchId;
         member.FirstName = request.FirstName.Trim();
         member.LastName = request.LastName.Trim();
@@ -347,6 +386,19 @@ public class MembersController : ControllerBase
         member.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        if (_dispatchService != null &&
+            request.AssignedTrainerId.HasValue &&
+            request.AssignedTrainerId != previousTrainerId)
+        {
+            await _dispatchService.TriggerWorkflowAsync(
+                member.TenantId,
+                NotificationAutomationWorkflow.TrainerAssignment,
+                member,
+                idempotencyKey: $"TrainerAssign:{member.Id}:{request.AssignedTrainerId.Value}:{DateTime.UtcNow:yyyyMMddHHmm}"
+            );
+        }
+
         return NoContent();
     }
 

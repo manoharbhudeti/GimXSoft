@@ -48,6 +48,19 @@ public class ApplicationDbContext : DbContext
     public DbSet<MemberOnboardingJourney> MemberOnboardingJourneys => Set<MemberOnboardingJourney>();
     public DbSet<MemberProgressReview> MemberProgressReviews => Set<MemberProgressReview>();
 
+    // Firebase Cloud Messaging & Notification Engagement Hub Entities
+    public DbSet<FirebaseIntegration> FirebaseIntegrations => Set<FirebaseIntegration>();
+    public DbSet<MemberDevice> MemberDevices => Set<MemberDevice>();
+    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
+    public DbSet<NotificationMessage> NotificationMessages => Set<NotificationMessage>();
+    public DbSet<NotificationCampaign> NotificationCampaigns => Set<NotificationCampaign>();
+    public DbSet<NotificationCampaignRecipient> NotificationCampaignRecipients => Set<NotificationCampaignRecipient>();
+    public DbSet<NotificationAutomationRule> NotificationAutomationRules => Set<NotificationAutomationRule>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<NotificationConsent> NotificationConsents => Set<NotificationConsent>();
+    public DbSet<NotificationSuppression> NotificationSuppressions => Set<NotificationSuppression>();
+    public DbSet<NotificationDeliveryAttempt> NotificationDeliveryAttempts => Set<NotificationDeliveryAttempt>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -85,6 +98,19 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<MemberOnboardingJourney>().HasQueryFilter(moj => _tenantService == null || !_tenantService.TenantId.HasValue || moj.TenantId == _tenantService.TenantId);
         modelBuilder.Entity<MemberProgressReview>().HasQueryFilter(mpr => _tenantService == null || !_tenantService.TenantId.HasValue || mpr.TenantId == _tenantService.TenantId);
 
+        // Tenant Query Filters for Notification Engagement Hub
+        modelBuilder.Entity<FirebaseIntegration>().HasQueryFilter(fi => _tenantService == null || !_tenantService.TenantId.HasValue || fi.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<MemberDevice>().HasQueryFilter(md => _tenantService == null || !_tenantService.TenantId.HasValue || md.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationTemplate>().HasQueryFilter(nt => _tenantService == null || !_tenantService.TenantId.HasValue || nt.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationMessage>().HasQueryFilter(nm => _tenantService == null || !_tenantService.TenantId.HasValue || nm.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationCampaign>().HasQueryFilter(nc => _tenantService == null || !_tenantService.TenantId.HasValue || nc.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationCampaignRecipient>().HasQueryFilter(ncr => _tenantService == null || !_tenantService.TenantId.HasValue || ncr.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationAutomationRule>().HasQueryFilter(nar => _tenantService == null || !_tenantService.TenantId.HasValue || nar.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationPreference>().HasQueryFilter(np => _tenantService == null || !_tenantService.TenantId.HasValue || np.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationConsent>().HasQueryFilter(nc => _tenantService == null || !_tenantService.TenantId.HasValue || nc.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationSuppression>().HasQueryFilter(ns => _tenantService == null || !_tenantService.TenantId.HasValue || ns.TenantId == _tenantService.TenantId);
+        modelBuilder.Entity<NotificationDeliveryAttempt>().HasQueryFilter(nda => _tenantService == null || !_tenantService.TenantId.HasValue || nda.TenantId == _tenantService.TenantId);
+
         // Relationships & Constraints
         modelBuilder.Entity<Tenant>()
             .HasIndex(t => t.Slug)
@@ -101,6 +127,18 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>()
             .HasIndex(u => new { u.TenantId, u.Email })
             .IsUnique();
+
+        modelBuilder.Entity<Member>()
+            .HasOne(m => m.AssignedTrainer)
+            .WithMany()
+            .HasForeignKey(m => m.AssignedTrainerId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.Member)
+            .WithMany()
+            .HasForeignKey(u => u.MemberId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<WhatsAppWebhookLog>()
             .HasIndex(w => w.EventId)
@@ -134,6 +172,59 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<TrainerProfile>()
             .Property(t => t.HourlyRate)
             .HasPrecision(18, 2);
+
+        // FCM Notification Constraints, Foreign Keys & Indexes
+        modelBuilder.Entity<FirebaseIntegration>()
+            .HasIndex(f => f.TenantId)
+            .IsUnique();
+
+        modelBuilder.Entity<MemberDevice>()
+            .HasIndex(d => new { d.TenantId, d.MemberId, d.DeviceIdentifier })
+            .IsUnique();
+
+        modelBuilder.Entity<MemberDevice>()
+            .HasIndex(d => new { d.TenantId, d.FcmToken });
+
+        modelBuilder.Entity<MemberDevice>()
+            .HasIndex(d => new { d.TenantId, d.MemberId, d.IsActive });
+
+        modelBuilder.Entity<NotificationTemplate>()
+            .HasIndex(t => new { t.TenantId, t.TemplateCode })
+            .IsUnique();
+
+        modelBuilder.Entity<NotificationMessage>()
+            .HasIndex(m => new { m.TenantId, m.IdempotencyKey })
+            .IsUnique();
+
+        modelBuilder.Entity<NotificationMessage>()
+            .HasIndex(m => new { m.TenantId, m.Status, m.NextRetryAtUtc });
+
+        modelBuilder.Entity<NotificationMessage>()
+            .HasIndex(m => new { m.TenantId, m.MemberId, m.CreatedAtUtc });
+
+        modelBuilder.Entity<NotificationCampaign>()
+            .HasIndex(c => new { c.TenantId, c.IdempotencyKey })
+            .IsUnique();
+
+        modelBuilder.Entity<NotificationCampaignRecipient>()
+            .HasIndex(r => new { r.TenantId, r.CampaignId, r.MemberId, r.MemberDeviceId });
+
+        modelBuilder.Entity<NotificationAutomationRule>()
+            .HasIndex(r => new { r.TenantId, r.WorkflowType, r.BranchId });
+
+        modelBuilder.Entity<NotificationPreference>()
+            .HasIndex(p => new { p.TenantId, p.MemberId })
+            .IsUnique();
+
+        modelBuilder.Entity<NotificationConsent>()
+            .HasIndex(c => new { c.TenantId, c.MemberId })
+            .IsUnique();
+
+        modelBuilder.Entity<NotificationSuppression>()
+            .HasIndex(s => new { s.TenantId, s.MemberId, s.IsActive });
+
+        modelBuilder.Entity<NotificationDeliveryAttempt>()
+            .HasIndex(a => new { a.TenantId, a.NotificationMessageId, a.AttemptNumber });
     }
 }
 

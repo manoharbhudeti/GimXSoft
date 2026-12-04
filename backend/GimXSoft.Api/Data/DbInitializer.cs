@@ -8,19 +8,12 @@ public static class DbInitializer
     public static async Task SeedAsync(ApplicationDbContext context)
     {
         await context.Database.EnsureCreatedAsync();
-
-        // Ensure newly added WhatsApp integration columns exist on SQLite database
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN VerificationSessionId TEXT;"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN VerificationCode TEXT;"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN VerificationExpiresAt TEXT;"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN VerificationMethod TEXT DEFAULT 'SMS';"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN WebhookStatus TEXT DEFAULT 'OPERATIONAL';"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN RequiresMigration INTEGER DEFAULT 0;"); } catch {}
-        try { await context.Database.ExecuteSqlRawAsync("ALTER TABLE WhatsAppIntegrations ADD COLUMN CoexistenceEligible INTEGER DEFAULT 1;"); } catch {}
+        await NotificationSchemaMigrator.EnsureSchemaUpdatedAsync(context);
 
         if (await context.Tenants.IgnoreQueryFilters().AnyAsync())
         {
-            return; // Already seeded
+            await EnsureNotificationHubBackfillAndDefaultsAsync(context);
+            return; // Core data already seeded; Notification Hub schema & defaults ensured
         }
 
         // 1. Create Demo Tenant
@@ -1221,6 +1214,320 @@ public static class DbInitializer
         };
 
         context.WhatsAppCampaigns.AddRange(campaign1, campaign2);
+
+        await context.SaveChangesAsync();
+
+        // 21. Seed Firebase Cloud Messaging Hub Defaults, Templates, Automation Rules & Member Portal User
+        await EnsureNotificationHubBackfillAndDefaultsAsync(context);
+    }
+
+    public static async Task EnsureNotificationHubBackfillAndDefaultsAsync(ApplicationDbContext context)
+    {
+        var tenants = await context.Tenants.IgnoreQueryFilters().ToListAsync();
+        foreach (var tenant in tenants)
+        {
+            // 1. Firebase Integration Summary (preserving archived WhatsApp message counts)
+            if (!await context.FirebaseIntegrations.IgnoreQueryFilters().AnyAsync(f => f.TenantId == tenant.Id))
+            {
+                var archivedCount = await context.WhatsAppMessages.IgnoreQueryFilters().CountAsync(w => w.TenantId == tenant.Id);
+                context.FirebaseIntegrations.Add(new FirebaseIntegration
+                {
+                    TenantId = tenant.Id,
+                    DefaultTimeZoneId = "Asia/Kolkata",
+                    IsEnabled = true,
+                    HealthStatus = "AWAITING_CREDENTIALS",
+                    LegacyWhatsAppMessagesArchived = archivedCount
+                });
+            }
+
+            // 2. Notification Templates (all 10 categories)
+            if (!await context.NotificationTemplates.IgnoreQueryFilters().AnyAsync(t => t.TenantId == tenant.Id))
+            {
+                var defaultTemplates = new List<NotificationTemplate>
+                {
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Daily Workout Plan Reminder",
+                        TemplateCode = "daily_workout_plan",
+                        Category = NotificationTemplateCategory.DailyWorkoutPlan,
+                        NotificationTitle = "Your workout is ready, {{MemberName}}",
+                        NotificationBody = "Today's assigned routine at {{GymName}} is {{WorkoutName}}. Stay consistent!",
+                        DeepLink = "/member/workouts",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"WorkoutName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "30-Min Workout Session Alert",
+                        TemplateCode = "workout_session_reminder",
+                        Category = NotificationTemplateCategory.WorkoutReminder,
+                        NotificationTitle = "Session starting in 30 mins, {{MemberName}}",
+                        NotificationBody = "Get ready for {{WorkoutName}} with {{TrainerName}} at {{GymName}}.",
+                        DeepLink = "/member/workouts",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"TrainerName\",\"WorkoutName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Membership Expiry Reminder",
+                        TemplateCode = "membership_expiry_alert",
+                        Category = NotificationTemplateCategory.MembershipExpiry,
+                        NotificationTitle = "Membership expires in {{DaysRemaining}} day(s)",
+                        NotificationBody = "Hi {{MemberName}}, your {{MembershipPlan}} plan at {{GymName}} ends on {{ExpiryDate}}. Renew in-app cleanly.",
+                        DeepLink = "/member/membership",
+                        VariablesJson = "[\"DaysRemaining\",\"ExpiryDate\",\"GymName\",\"MemberName\",\"MembershipPlan\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Payment Confirmation Push",
+                        TemplateCode = "payment_confirmation_push",
+                        Category = NotificationTemplateCategory.PaymentConfirmation,
+                        NotificationTitle = "Payment confirmed: {{Amount}}",
+                        NotificationBody = "Thank you {{MemberName}}! Your payment of {{Amount}} at {{GymName}} is confirmed.",
+                        DeepLink = "/member/payments",
+                        VariablesJson = "[\"Amount\",\"GymName\",\"MemberName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "New Member Welcome Push",
+                        TemplateCode = "member_welcome_push",
+                        Category = NotificationTemplateCategory.WelcomeNotification,
+                        NotificationTitle = "Welcome to {{GymName}}, {{MemberName}}!",
+                        NotificationBody = "Your {{MembershipPlan}} membership is active. Enable notifications to receive daily workouts and milestones.",
+                        DeepLink = "/member/progress",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"MembershipPlan\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Inactivity Recovery Nudge",
+                        TemplateCode = "inactivity_reminder_push",
+                        Category = NotificationTemplateCategory.InactivityReminder,
+                        NotificationTitle = "We miss you on the floor, {{MemberName}}",
+                        NotificationBody = "Ready for a quick comeback session? Your {{WorkoutName}} split at {{GymName}} is queued up.",
+                        DeepLink = "/member/workouts",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"WorkoutName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Membership Renewal Confirmation",
+                        TemplateCode = "membership_renewal_push",
+                        Category = NotificationTemplateCategory.MembershipRenewal,
+                        NotificationTitle = "Membership renewed at {{GymName}}",
+                        NotificationBody = "Hi {{MemberName}}, your {{MembershipPlan}} plan is now valid until {{ExpiryDate}}.",
+                        DeepLink = "/member/membership",
+                        VariablesJson = "[\"ExpiryDate\",\"GymName\",\"MemberName\",\"MembershipPlan\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Trainer Assignment Notice",
+                        TemplateCode = "trainer_assignment_push",
+                        Category = NotificationTemplateCategory.TrainerAssignment,
+                        NotificationTitle = "Meet your coach: {{TrainerName}}",
+                        NotificationBody = "Hi {{MemberName}}, {{TrainerName}} has been assigned to guide your training at {{GymName}}.",
+                        DeepLink = "/member/workouts",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"TrainerName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Weekly Fitness Progress Summary",
+                        TemplateCode = "weekly_fitness_summary",
+                        Category = NotificationTemplateCategory.FitnessProgress,
+                        NotificationTitle = "Weekly Fitness Summary Ready, {{MemberName}}",
+                        NotificationBody = "{{WorkoutName}} logged at {{GymName}}. Open GIMXSOFT to review biometrics & body composition.",
+                        DeepLink = "/member/progress",
+                        VariablesJson = "[\"GymName\",\"MemberName\",\"WorkoutName\"]",
+                        CreatedByName = "System Seed"
+                    },
+                    new()
+                    {
+                        TenantId = tenant.Id,
+                        TemplateName = "Custom Gym Announcement",
+                        TemplateCode = "custom_gym_announcement",
+                        Category = NotificationTemplateCategory.CustomNotification,
+                        NotificationTitle = "Update from {{GymName}}",
+                        NotificationBody = "Hi {{MemberName}}, tap to view the latest club announcement and schedule updates.",
+                        DeepLink = "/member/notifications",
+                        VariablesJson = "[\"GymName\",\"MemberName\"]",
+                        CreatedByName = "System Seed"
+                    }
+                };
+                context.NotificationTemplates.AddRange(defaultTemplates);
+                await context.SaveChangesAsync();
+            }
+
+            // 3. Automated Gym Workflows (8 rules)
+            if (!await context.NotificationAutomationRules.IgnoreQueryFilters().AnyAsync(r => r.TenantId == tenant.Id))
+            {
+                var templatesByCode = await context.NotificationTemplates
+                    .IgnoreQueryFilters()
+                    .Where(t => t.TenantId == tenant.Id)
+                    .ToDictionaryAsync(t => t.TemplateCode, t => t.Id);
+
+                Guid? TplId(string code) => templatesByCode.TryGetValue(code, out var id) ? id : null;
+
+                context.NotificationAutomationRules.AddRange(
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Daily Workout Reminder (06:00 AM)",
+                        WorkflowType = NotificationAutomationWorkflow.DailyWorkoutReminder,
+                        TemplateId = TplId("daily_workout_plan"),
+                        TemplateCode = "daily_workout_plan",
+                        ScheduleExpression = "06:00",
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Workout Session Alert (30 Mins Prior)",
+                        WorkflowType = NotificationAutomationWorkflow.WorkoutSessionReminder,
+                        TemplateId = TplId("workout_session_reminder"),
+                        TemplateCode = "workout_session_reminder",
+                        ScheduleExpression = "offset:-30m",
+                        MinutesBeforeSession = 30,
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Membership Expiry Alert (7d / 3d / 0d)",
+                        WorkflowType = NotificationAutomationWorkflow.MembershipExpiry,
+                        TemplateId = TplId("membership_expiry_alert"),
+                        TemplateCode = "membership_expiry_alert",
+                        ScheduleExpression = "days:7,3,0",
+                        TriggerDaysBefore = null,
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Payment Confirmation Receipt Push",
+                        WorkflowType = NotificationAutomationWorkflow.PaymentConfirmation,
+                        TemplateId = TplId("payment_confirmation_push"),
+                        TemplateCode = "payment_confirmation_push",
+                        ScheduleExpression = "event:payment_completed",
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "New Member Onboarding Welcome",
+                        WorkflowType = NotificationAutomationWorkflow.NewMemberWelcome,
+                        TemplateId = TplId("member_welcome_push"),
+                        TemplateCode = "member_welcome_push",
+                        ScheduleExpression = "event:member_registered",
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Inactivity Alert (5 Days Missed)",
+                        WorkflowType = NotificationAutomationWorkflow.InactivityAlert,
+                        TemplateId = TplId("inactivity_reminder_push"),
+                        TemplateCode = "inactivity_reminder_push",
+                        ScheduleExpression = "days_inactive:5",
+                        InactivityThresholdDays = 5,
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Weekly Fitness Summary (Sundays 19:00)",
+                        WorkflowType = NotificationAutomationWorkflow.WeeklyFitnessSummary,
+                        TemplateId = TplId("weekly_fitness_summary"),
+                        TemplateCode = "weekly_fitness_summary",
+                        ScheduleExpression = "19:00",
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    },
+                    new NotificationAutomationRule
+                    {
+                        TenantId = tenant.Id,
+                        Name = "Trainer Assignment Notification",
+                        WorkflowType = NotificationAutomationWorkflow.TrainerAssignment,
+                        TemplateId = TplId("trainer_assignment_push"),
+                        TemplateCode = "trainer_assignment_push",
+                        ScheduleExpression = "event:trainer_assigned",
+                        TimeZoneId = "Asia/Kolkata",
+                        IsEnabled = true
+                    }
+                );
+            }
+
+            // 4. Backfill NotificationPreferences & NotificationConsents for tenant members
+            var tenantMembers = await context.Members.IgnoreQueryFilters().Where(m => m.TenantId == tenant.Id).ToListAsync();
+            var existingPrefs = (await context.NotificationPreferences.IgnoreQueryFilters().Where(p => p.TenantId == tenant.Id).Select(p => p.MemberId).ToListAsync()).ToHashSet();
+            var existingConsents = (await context.NotificationConsents.IgnoreQueryFilters().Where(c => c.TenantId == tenant.Id).Select(c => c.MemberId).ToListAsync()).ToHashSet();
+            var legacyConsents = await context.WhatsAppConsents.IgnoreQueryFilters().Where(wc => wc.TenantId == tenant.Id).ToDictionaryAsync(wc => wc.MemberId, wc => wc);
+
+            foreach (var mem in tenantMembers)
+            {
+                var consented = !legacyConsents.TryGetValue(mem.Id, out var wc) || wc.HasConsented;
+                if (!existingPrefs.Contains(mem.Id))
+                {
+                    context.NotificationPreferences.Add(new NotificationPreference
+                    {
+                        TenantId = tenant.Id,
+                        MemberId = mem.Id,
+                        PushEnabled = consented
+                    });
+                }
+                if (!existingConsents.Contains(mem.Id))
+                {
+                    context.NotificationConsents.Add(new NotificationConsent
+                    {
+                        TenantId = tenant.Id,
+                        MemberId = mem.Id,
+                        HasConsented = consented,
+                        ConsentSource = wc != null ? $"Migrated from {wc.ConsentSource}" : "CRM Onboarding"
+                    });
+                }
+            }
+
+            // 5. Seed Demo Member Portal User on Demo Workspace if absent
+            if (tenant.Slug == "titan-fitness" && tenantMembers.Count > 0)
+            {
+                var firstMember = tenantMembers.OrderBy(m => m.MemberCode).First();
+                var demoMemberUserExists = await context.Users.IgnoreQueryFilters()
+                    .AnyAsync(u => u.TenantId == tenant.Id && u.Role == UserRole.Member);
+                if (!demoMemberUserExists)
+                {
+                    context.Users.Add(new User
+                    {
+                        TenantId = tenant.Id,
+                        BranchId = firstMember.BranchId,
+                        MemberId = firstMember.Id,
+                        FullName = firstMember.FullName,
+                        Email = "member@titanfit.com",
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword("Member123!"),
+                        Role = UserRole.Member,
+                        Phone = firstMember.Phone,
+                        IsActive = true
+                    });
+                }
+            }
+        }
 
         await context.SaveChangesAsync();
     }

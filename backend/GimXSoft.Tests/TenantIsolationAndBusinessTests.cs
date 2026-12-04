@@ -262,30 +262,26 @@ public class TenantIsolationAndBusinessTests
     }
 
     [Fact]
-    public async Task WhatsAppSuppression_ShouldPreventAutomatedDispatchToOptedOutRecipient()
+    public async Task NotificationSuppression_ShouldPreventAutomatedDispatchToOptedOutMember()
     {
-        // Arrange
         var tenantId = Guid.NewGuid();
+        var memberId = Guid.NewGuid();
         var tenantService = new CurrentTenantService();
         tenantService.SetTenant(tenantId);
 
         using var context = CreateInMemoryContext(tenantService, Guid.NewGuid().ToString());
-        var phone = "+15553018841";
-
-        // Add to suppression list
-        context.WhatsAppSuppressions.Add(new WhatsAppSuppression
+        context.NotificationSuppressions.Add(new NotificationSuppression
         {
             TenantId = tenantId,
-            Phone = phone,
-            Reason = "STOP keyword received"
+            MemberId = memberId,
+            Reason = "Member revoked push notifications",
+            IsActive = true
         });
         await context.SaveChangesAsync();
 
-        // Act: Check if recipient is suppressed
-        var isSuppressed = await context.WhatsAppSuppressions
-            .AnyAsync(s => s.Phone == phone);
+        var isSuppressed = await context.NotificationSuppressions
+            .AnyAsync(s => s.MemberId == memberId && s.IsActive);
 
-        // Assert
         Assert.True(isSuppressed);
     }
 }

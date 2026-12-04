@@ -269,7 +269,7 @@ public class WorkoutsController : ControllerBase
     }
 
     [HttpPost("schedules/{id:guid}/send-now")]
-    public async Task<ActionResult> TriggerWorkoutDeliveryNow(Guid id, [FromServices] IWhatsAppCloudApiClient apiClient)
+    public async Task<ActionResult> TriggerWorkoutDeliveryNow(Guid id, [FromServices] INotificationDispatchService dispatchService)
     {
         var tenantId = _tenantService.TenantId ?? throw new UnauthorizedAccessException();
         var schedule = await _context.MemberWorkoutSchedules
@@ -278,39 +278,33 @@ public class WorkoutsController : ControllerBase
 
         if (schedule == null || schedule.Member == null) return NotFound();
 
-        var messageContent = schedule.IsRestDay
-            ? $"Hi {schedule.Member.FirstName}, today is your Active Recovery & Rest Day. Make sure to hydrate and stretch!"
-            : $"Hi {schedule.Member.FirstName}, here is your personal training routine for today: *{schedule.RoutineTitle}*. Reply to this chat if you have any questions for your trainer!";
+        var title = schedule.IsRestDay
+            ? "Active Recovery Day — {{MemberName}}"
+            : $"Your workout is ready, {{{{MemberName}}}}";
 
-        var result = await apiClient.SendTemplateMessageAsync(
-            "105938472910482",
-            "EAAG_TOKEN",
-            schedule.Member.Phone,
-            "daily_workout_delivery",
-            "en_US",
-            new List<string> { schedule.Member.FirstName, schedule.RoutineTitle, "https://titanfit.com/workouts/view" }
+        var body = schedule.IsRestDay
+            ? "Today at {{GymName}} is your Active Recovery & Rest Day. Stay hydrated and focus on mobility!"
+            : $"Today's routine is {schedule.RoutineTitle}. Open GIMXSOFT to view your sets, reps, and rest timers.";
+
+        var batchResult = await dispatchService.SendToMemberAsync(
+            tenantId: tenantId,
+            memberId: schedule.Member.Id,
+            category: NotificationTemplateCategory.DailyWorkoutPlan,
+            title: title,
+            body: body,
+            deepLink: $"/member/workouts/{schedule.Id}",
+            variables: new Dictionary<string, string> { ["WorkoutName"] = schedule.RoutineTitle },
+            createdByUserId: _tenantService.UserId
         );
 
-        _context.WhatsAppMessages.Add(new WhatsAppMessage
+        return Ok(new
         {
-            TenantId = tenantId,
-            BranchId = schedule.Member.BranchId,
-            MemberId = schedule.Member.Id,
-            RecipientPhone = schedule.Member.Phone,
-            RecipientName = schedule.Member.FullName,
-            Direction = WhatsAppDirection.Outbound,
-            MessageType = WhatsAppMessageType.Template,
-            TemplateName = "daily_workout_delivery",
-            MessageContent = messageContent,
-            WamId = result.WamId,
-            Status = WhatsAppMessageStatus.Delivered,
-            SentAt = DateTime.UtcNow,
-            DeliveredAt = DateTime.UtcNow.AddSeconds(1)
+            success = batchResult.Success,
+            status = batchResult.Status,
+            acceptedByFcmCount = batchResult.AcceptedByFcmCount,
+            recipient = schedule.Member.FullName,
+            message = batchResult.Message
         });
-
-        await _context.SaveChangesAsync();
-
-        return Ok(new { success = true, wamid = result.WamId, recipient = schedule.Member.FullName });
     }
 
 }

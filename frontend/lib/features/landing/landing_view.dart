@@ -588,7 +588,7 @@ class _LandingViewState extends ConsumerState<LandingView> {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Text(
-            'Manage turnstile check-ins, 1-on-1 individual WhatsApp messaging, 7-day routine splits, and recurring UPI & GST billing. Start with a 1-month free trial, then ₹2,000 only.',
+            'Manage turnstile check-ins, Firebase push notifications for member apps, 7-day routine splits, and recurring UPI & GST billing. Start with a 1-month free trial, then ₹2,000 only.',
             style: fontCombo.bodyStyleBuilder(
               fontSize: 15,
               height: 1.5,
@@ -818,13 +818,13 @@ class _LandingViewState extends ConsumerState<LandingView> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Latest WhatsApp dispatch',
+                        'Latest push notification dispatch',
                         overflow: TextOverflow.ellipsis,
                         style: fontCombo.bodyStyleBuilder(fontSize: 11, color: palette.textMuted(isDark)),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text('Meta Cloud API', style: fontCombo.bodyStyleBuilder(fontSize: 11, fontWeight: FontWeight.w600, color: accentColor)),
+                    Text('Firebase FCM', style: fontCombo.bodyStyleBuilder(fontSize: 11, fontWeight: FontWeight.w600, color: accentColor)),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -854,10 +854,10 @@ class _LandingViewState extends ConsumerState<LandingView> {
         icon: Icons.qr_code_2_rounded,
       ),
       (
-        tag: 'CRM & MESSAGING',
-        title: '1-on-1 Individual WhatsApp Messaging',
-        desc: 'Direct member chat from their profile without saving numbers. Instant turnstile check-in receipts, workout PDFs, and fee renewal links via Meta Cloud API.',
-        icon: Icons.forum_outlined,
+        tag: 'ENGAGEMENT & PUSH',
+        title: 'Firebase Notification & Engagement Hub',
+        desc: 'Targeted push alerts, daily 06:00 AM workouts, payment confirmations, and renewal reminders across member Android, iOS & Web apps via FCM.',
+        icon: Icons.notifications_active_outlined,
       ),
       (
         tag: 'FITNESS ENGINE',
@@ -1111,7 +1111,7 @@ class _LandingViewState extends ConsumerState<LandingView> {
                         const Divider(height: 28),
                         ...[
                           '1-Month 100% Free Trial with full unrestricted access',
-                          '1-on-1 Individual WhatsApp messaging (Meta Cloud API)',
+                          'Firebase Cloud Messaging Hub for member Android, iOS & Web push',
                           'Turnstile RFID & QR attendance integration (99.98% uptime)',
                           '7-Day workout splits, biometrics & BMI tracking',
                           'Automated UPI QR payments & GST tax invoice PDFs',
@@ -1177,7 +1177,7 @@ class _LandingViewState extends ConsumerState<LandingView> {
                           'Everything in Full Platform Access included',
                           'Centralized multi-branch HQ dashboard with cross-branch roaming',
                           'Custom turnstile hardware bridge (Facial, RFID & QR)',
-                          'Priority WhatsApp SLA & white-glove database migration',
+                          'Priority Enterprise SLA & white-glove database migration',
                           'Custom staff RBAC & franchise financial audit reporting',
                         ].map((f) => Padding(
                               padding: const EdgeInsets.only(bottom: 10),

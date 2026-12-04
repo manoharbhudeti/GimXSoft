@@ -119,7 +119,7 @@ public class ExtendedApiEndpointsTests
     }
 
     [Fact]
-    public async Task WhatsAppApi_ToggleTrigger_AndQuickSend_ShouldOperateCorrectly()
+    public async Task NotificationsApi_ToggleRule_AndSendNotification_ShouldOperateCorrectly()
     {
         var dbName = Guid.NewGuid().ToString();
         var tenantId = Guid.NewGuid();
@@ -127,29 +127,72 @@ public class ExtendedApiEndpointsTests
         tenantService.SetTenant(tenantId);
 
         using var context = CreateInMemoryContext(tenantService, dbName);
-        var controller = new WhatsAppController(context, tenantService, NullLogger<WhatsAppController>.Instance);
+        context.Tenants.Add(new Tenant { Id = tenantId, Name = "Titan Fitness", Slug = "titan-test" });
+        var member = new Member
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenantId,
+            BranchId = Guid.NewGuid(),
+            MemberCode = "GIX-777",
+            FirstName = "Athlete",
+            LastName = "Test",
+            Email = "athlete@test.com",
+            Phone = "+919876500000",
+            Status = MemberStatus.Active
+        };
+        context.Members.Add(member);
+        context.MemberDevices.Add(new MemberDevice
+        {
+            TenantId = tenantId,
+            BranchId = member.BranchId,
+            MemberId = member.Id,
+            FcmToken = "fcm_token_demo_valid_device_12345",
+            Platform = DevicePlatform.Android,
+            DeviceIdentifier = "android-test-1",
+            IsActive = true,
+            NotificationPermissionGranted = true
+        });
+        var rule = new NotificationAutomationRule
+        {
+            TenantId = tenantId,
+            Name = "Daily Workout Push",
+            WorkflowType = NotificationAutomationWorkflow.DailyWorkoutReminder,
+            IsEnabled = false
+        };
+        context.NotificationAutomationRules.Add(rule);
+        await context.SaveChangesAsync();
 
-        // 1. Toggle Trigger
-        var toggleResult = await controller.ToggleTrigger(new ToggleTriggerRequest("check_in_welcome", true));
-        var ok = Assert.IsType<OkObjectResult>(toggleResult);
-        Assert.NotNull(ok.Value);
+        var fakeSender = new FakeTestFcmSender();
+        var dispatch = new NotificationDispatchService(context, fakeSender, NullLogger<NotificationDispatchService>.Instance);
+        var controller = new NotificationsController(
+            context,
+            tenantService,
+            dispatch,
+            fakeSender,
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(),
+            NullLogger<NotificationsController>.Instance
+        );
 
-        var rule = await context.WhatsAppTriggerRules.FirstOrDefaultAsync(r => r.TriggerEvent == "check_in_welcome");
-        Assert.NotNull(rule);
-        Assert.True(rule.IsEnabled);
+        // 1. Toggle Automation Rule
+        var toggleResult = await controller.ToggleAutomationRule(rule.Id, new ToggleAutomationRuleRequest(true));
+        Assert.IsType<OkObjectResult>(toggleResult.Result);
+        var updatedRule = await context.NotificationAutomationRules.FirstAsync(r => r.Id == rule.Id);
+        Assert.True(updatedRule.IsEnabled);
 
-        // 2. Quick Send Message
-        var quickResult = await controller.QuickSend(new QuickSendWhatsAppRequest(
-            RecipientPhone: "+91 98765 00000",
-            RecipientName: "Athlete Test",
-            Message: "Workout reminder for leg day",
-            MemberId: null
+        // 2. Send Notification via FCM
+        var sendResult = await controller.SendNotification(new SendNotificationRequest(
+            MemberId: member.Id,
+            Title: "Workout Ready",
+            Body: "Leg day split is ready for {{MemberName}}"
         ));
+        var ok = Assert.IsType<OkObjectResult>(sendResult.Result);
+        var batch = Assert.IsType<NotificationSendBatchResponse>(ok.Value);
+        Assert.Equal(1, batch.AcceptedByFcmCount);
 
-        Assert.IsType<OkObjectResult>(quickResult);
-        var msg = await context.WhatsAppMessages.FirstOrDefaultAsync(m => m.RecipientPhone == "919876500000");
+        var msg = await context.NotificationMessages.FirstOrDefaultAsync(m => m.MemberId == member.Id);
         Assert.NotNull(msg);
-        Assert.Equal(WhatsAppMessageStatus.Sent, msg.Status);
+        Assert.Equal(NotificationDeliveryStatus.AcceptedByFCM, msg.Status);
+        Assert.Contains("Athlete Test", msg.Body);
     }
 
     [Fact]

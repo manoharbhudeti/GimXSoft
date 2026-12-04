@@ -16,7 +16,8 @@ public class TenantResolutionMiddleware
 
     public async Task InvokeAsync(HttpContext context, ICurrentTenantService tenantService)
     {
-        // 1. Resolve Tenant ID from Claims (JWT)
+        // 1. Resolve Tenant, User, Role, Branch, and Member exclusively from validated JWT Claims.
+        // Never trust TenantId or MemberId supplied by an unauthenticated client.
         var user = context.User;
         if (user.Identity?.IsAuthenticated == true)
         {
@@ -26,7 +27,8 @@ public class TenantResolutionMiddleware
                 tenantService.SetTenant(tenantGuid);
             }
 
-            var userGuidClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userGuidClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? user.FindFirst("sub")?.Value;
             if (!string.IsNullOrEmpty(userGuidClaim) && Guid.TryParse(userGuidClaim, out var userGuid))
             {
                 tenantService.UserId = userGuid;
@@ -39,23 +41,20 @@ public class TenantResolutionMiddleware
             {
                 tenantService.SetBranch(branchGuid);
             }
-        }
 
-        // 2. Fallback to header if not already resolved from JWT
-        if (!tenantService.TenantId.HasValue)
-        {
-            if (context.Request.Headers.TryGetValue("X-Tenant-Id", out var headerTenant) &&
-                Guid.TryParse(headerTenant.ToString(), out var headerTenantGuid))
+            var memberClaim = user.FindFirst("member_id")?.Value;
+            if (!string.IsNullOrEmpty(memberClaim) && Guid.TryParse(memberClaim, out var memberGuid))
             {
-                tenantService.SetTenant(headerTenantGuid);
+                tenantService.MemberId = memberGuid;
             }
-        }
 
-        // 3. Fallback or override branch filter from header
-        if (context.Request.Headers.TryGetValue("X-Branch-Id", out var headerBranch) &&
-            Guid.TryParse(headerBranch.ToString(), out var headerBranchGuid))
-        {
-            tenantService.SetBranch(headerBranchGuid);
+            // Multi-branch staff (without a single locked branch_id claim) may scope active branch via header.
+            if (!tenantService.BranchId.HasValue &&
+                context.Request.Headers.TryGetValue("X-Branch-Id", out var headerBranch) &&
+                Guid.TryParse(headerBranch.ToString(), out var headerBranchGuid))
+            {
+                tenantService.SetBranch(headerBranchGuid);
+            }
         }
 
         await _next(context);

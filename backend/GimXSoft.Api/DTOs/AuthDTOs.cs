@@ -48,7 +48,15 @@ public record UserDto(
     string Role,
     string? Phone,
     string? AvatarUrl,
-    bool IsActive
+    bool IsActive,
+    Guid? MemberId = null
+);
+
+public record ActivateMemberPortalRequest(
+    [Required] string TenantSlug,
+    [Required, EmailAddress] string Email,
+    [Required, MinLength(6)] string Password,
+    string? MemberCode = null
 );
 
 public record TenantSummaryDto(

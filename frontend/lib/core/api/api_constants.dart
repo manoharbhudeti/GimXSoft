@@ -5,6 +5,7 @@ class ApiConstants {
   static const String login = '/auth/login';
   static const String registerTenant = '/auth/register-tenant';
   static const String registerTrial = '/auth/register-trial';
+  static const String activateMemberPortal = '/auth/activate-member-portal';
   static const String trialStatus = '/auth/trial-status';
   static const String cancelSubscription = '/auth/cancel-subscription';
   static const String refreshToken = '/auth/refresh-token';
@@ -27,34 +28,36 @@ class ApiConstants {
   static const String subscriptions = '/memberships/subscriptions';
   static const String subscribe = '/memberships/subscribe';
 
-  // WhatsApp Messaging API
-  static const String whatsAppMetrics = '/whatsapp/metrics';
-  static const String whatsAppAnalytics = '/whatsapp/analytics';
-  static const String whatsAppConversations = '/whatsapp/conversations';
-  static const String whatsAppHistory = '/whatsapp/history';
-  static const String whatsAppSend = '/whatsapp/send';
-  static const String whatsAppBroadcast = '/whatsapp/broadcast';
-  static const String whatsAppCampaigns = '/whatsapp/campaigns';
-  static const String whatsAppPreviewAudience = '/whatsapp/campaigns/preview-audience';
-  static const String whatsAppTemplates = '/whatsapp/templates';
-  static const String whatsAppTriggers = '/whatsapp/triggers';
-  static const String whatsAppToggleTrigger = '/whatsapp/triggers/toggle';
-  static const String whatsAppConfig = '/whatsapp/config';
-  static const String whatsAppDisconnect = '/whatsapp/config/disconnect';
-  static const String whatsAppRegisterNumber = '/whatsapp/meta/register-number';
-  static const String whatsAppOnboardingInitiate = '/whatsapp/onboarding/initiate';
-  static const String whatsAppOnboardingVerify = '/whatsapp/onboarding/verify-code';
-  static const String whatsAppOnboardingResend = '/whatsapp/onboarding/resend-code';
-  static const String whatsAppOnboardingCallback = '/whatsapp/onboarding/embedded-signup-callback';
-  static const String whatsAppConnectionHealth = '/whatsapp/connection-health';
-  static const String whatsAppSyncTemplates = '/whatsapp/templates/sync';
-  static const String whatsAppConsent = '/whatsapp/consent';
-  static const String whatsAppOptOut = '/whatsapp/opt-out';
-  static const String whatsAppScheduled = '/whatsapp/scheduled';
-  static const String whatsAppShareWorkout = '/whatsapp/gym/share-workout';
-  static const String whatsAppSendBmi = '/whatsapp/gym/send-bmi-report';
-  static const String whatsAppSendExpiry = '/whatsapp/gym/send-expiry-reminder';
-  static const String whatsAppShareCatalog = '/whatsapp/gym/share-catalog';
+  // Firebase Cloud Messaging & Notification Hub API
+  static const String notificationClientConfig = '/notifications/client-config';
+  static const String notificationConfig = '/notifications/config';
+  static const String notificationDevices = '/notifications/devices';
+  static const String notificationDevicesRegister = '/notifications/devices/register';
+  static const String notificationDevicesToken = '/notifications/devices/token';
+  static const String notificationsSend = '/notifications/send';
+  static const String notificationsTest = '/notifications/test';
+  static const String notificationsHistory = '/notifications/history';
+  static const String notificationsBase = '/notifications';
+  static const String notificationTemplates = '/notifications/templates';
+  static const String notificationCampaigns = '/notifications/campaigns';
+  static const String notificationPreviewAudience = '/notifications/campaigns/preview-audience';
+  static const String notificationAutomationRules = '/notifications/automation-rules';
+  static const String notificationPreferences = '/notifications/preferences';
+  static const String notificationConsent = '/notifications/consent';
+  static const String notificationAnalyticsOverview = '/notifications/analytics/overview';
+  static const String notificationAnalyticsTrends = '/notifications/analytics/daily-trends';
+  static const String notificationAnalyticsFailures = '/notifications/analytics/failures';
+  static const String notificationShareWorkout = '/notifications/gym/share-workout';
+  static const String notificationSendBmi = '/notifications/gym/send-bmi-report';
+  static const String notificationSendExpiry = '/notifications/gym/send-expiry-reminder';
+  static const String notificationShareCatalog = '/notifications/gym/share-catalog';
+
+  // Member Companion Portal API
+  static const String memberPortalOverview = '/member-portal/overview';
+  static const String memberPortalWorkouts = '/member-portal/workouts';
+  static const String memberPortalMembership = '/member-portal/membership';
+  static const String memberPortalPayments = '/member-portal/payments';
+  static const String memberPortalProgress = '/member-portal/progress';
 
   // Exercises & Workout Catalogue
   static const String exercises = '/exercises';
@@ -84,10 +87,6 @@ class ApiConstants {
   static const String collectPayment = '/payments/collect';
   static const String posCharge = '/payments/pos-charge';
   static const String financialSummary = '/payments/financial-summary';
-
-  // WhatsApp Quick Dispatches & Triggers
-  static const String whatsAppQuickSend = '/whatsapp/quick-send';
-  static const String whatsAppTestMessage = '/whatsapp/test-message';
 
   // Trainers & Workouts
   static const String trainers = '/trainers';

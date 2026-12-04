@@ -8,9 +8,14 @@ import '../../features/branches/branches_view.dart';
 import '../../features/dashboard/dashboard_view.dart';
 import '../../features/landing/landing_view.dart';
 import '../../features/measurements/fitness_progress_view.dart';
-import '../../features/whatsapp/whatsapp_messaging_view.dart';
+import '../../features/member_portal/member_home_view.dart';
+import '../../features/member_portal/member_membership_payments_progress_views.dart';
+import '../../features/member_portal/member_notifications_view.dart';
+import '../../features/member_portal/member_shell_view.dart';
+import '../../features/member_portal/member_workouts_view.dart';
 import '../../features/members/members_view.dart';
 import '../../features/memberships/memberships_view.dart';
+import '../../features/notifications/notifications_view.dart';
 import '../../features/payments/payments_view.dart';
 import '../../features/reports/reports_view.dart';
 import '../../features/settings/settings_view.dart';
@@ -27,10 +32,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       final isAuth = authState.isAuthenticated;
-      final isLoggingIn = state.matchedLocation == '/login' ||
-          state.matchedLocation == '/signup' ||
-          state.matchedLocation == '/register';
-      final isLanding = state.matchedLocation == '/' || state.matchedLocation == '/landing';
+      final isMember = authState.user?.isMember == true;
+      final loc = state.matchedLocation;
+      final isLoggingIn = loc == '/login' || loc == '/signup' || loc == '/register';
+      final isLanding = loc == '/' || loc == '/landing';
+      final isMemberRoute = loc == '/member' || loc.startsWith('/member/');
 
       if (isLanding) {
         return null;
@@ -39,6 +45,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/login';
       }
       if (isAuth && isLoggingIn) {
+        return isMember ? '/member' : '/dashboard';
+      }
+      if (isAuth && isMember && !isMemberRoute) {
+        return '/member';
+      }
+      if (isAuth && !isMember && isMemberRoute) {
         return '/dashboard';
       }
       return null;
@@ -65,6 +77,44 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SignupView(),
       ),
       ShellRoute(
+        builder: (context, state, child) => MemberShellView(
+          currentLocation: state.matchedLocation,
+          child: child,
+        ),
+        routes: [
+          GoRoute(
+            path: '/member',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberHomeView()),
+          ),
+          GoRoute(
+            path: '/member/workouts',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberWorkoutsView()),
+          ),
+          GoRoute(
+            path: '/member/workouts/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: MemberWorkoutsView(workoutScheduleId: state.pathParameters['id']),
+            ),
+          ),
+          GoRoute(
+            path: '/member/membership',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberMembershipView()),
+          ),
+          GoRoute(
+            path: '/member/payments',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberPaymentsView()),
+          ),
+          GoRoute(
+            path: '/member/progress',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberProgressView()),
+          ),
+          GoRoute(
+            path: '/member/notifications',
+            pageBuilder: (context, state) => const NoTransitionPage(child: MemberNotificationsView()),
+          ),
+        ],
+      ),
+      ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: [
           GoRoute(
@@ -76,8 +126,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) => const NoTransitionPage(child: MembersView()),
           ),
           GoRoute(
+            path: '/notifications',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: NotificationsView(initialMemberId: state.uri.queryParameters['memberId']),
+            ),
+          ),
+          GoRoute(
             path: '/whatsapp',
-            pageBuilder: (context, state) => const NoTransitionPage(child: WhatsAppMessagingView()),
+            redirect: (context, state) => '/notifications',
           ),
           GoRoute(
             path: '/memberships',

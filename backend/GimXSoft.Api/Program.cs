@@ -79,8 +79,9 @@ builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<ICurrentTenantService, CurrentTenantService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddSingleton<IWhatsAppCloudApiClient, WhatsAppCloudApiClient>();
-builder.Services.AddHostedService<WhatsAppSchedulerBackgroundService>();
+builder.Services.AddSingleton<IFcmSender, FirebaseAdminFcmSender>();
+builder.Services.AddScoped<INotificationDispatchService, NotificationDispatchService>();
+builder.Services.AddHostedService<NotificationSchedulerBackgroundService>();
 
 // 3. Add JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -105,6 +106,19 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidAudience = jwtSettings["Audience"] ?? "GimXSoft.Client",
         ClockSkew = TimeSpan.Zero
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/notifications"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -211,6 +225,6 @@ app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<WhatsAppHub>("/hubs/whatsapp");
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

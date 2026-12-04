@@ -298,9 +298,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
         ),
         const SizedBox(height: 12),
         _SignupHighlightTile(
-          icon: Icons.chat_rounded,
-          title: 'WhatsApp Business Cloud Hub',
-          subtitle: 'Connect your gym WhatsApp number with simplified OTP verification.',
+          icon: Icons.notifications_active_rounded,
+          title: 'Notification & Engagement Hub',
+          subtitle: 'Automated daily workouts, payment receipts, and expiry push via FCM.',
           palette: palette,
           fontCombo: fontCombo,
           isDark: isDark,
@@ -506,7 +506,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
                 const SizedBox(width: DesignTokens.space12),
                 Expanded(
                   child: AppTextField(
-                    label: 'Phone / WhatsApp (Optional)',
+                    label: 'Contact Phone (Optional)',
                     hint: '+91 83743 86604',
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,

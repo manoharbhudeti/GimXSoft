@@ -324,7 +324,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final actions = [
       (label: 'New member', icon: Icons.person_add_outlined, route: '/members'),
       (label: 'Attendance terminal', icon: Icons.qr_code_scanner_rounded, route: '/attendance'),
-      (label: 'WhatsApp messaging', icon: Icons.chat_bubble_outline_rounded, route: '/whatsapp'),
+      (label: 'Notification Hub', icon: Icons.notifications_active_outlined, route: '/notifications'),
       (label: 'Workout schedules', icon: Icons.fitness_center_outlined, route: '/workout-scheduler'),
       (label: 'Fitness baselines', icon: Icons.monitor_weight_outlined, route: '/fitness-progress'),
       (label: 'Collect payment', icon: Icons.point_of_sale_outlined, route: '/payments'),
@@ -603,14 +603,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     onTap: () => GoRouter.maybeOf(context)?.go('/memberships'),
                   ),
                   _MiniKpiTile(
-                    label: 'WhatsApp delivery',
-                    value: '${metrics.whatsAppDeliveryRate.toStringAsFixed(1)}%',
-                    delta: '${metrics.whatsAppSentToday} sent today',
+                    label: 'Push notifications',
+                    value: '${metrics.notificationsAcceptanceRate.toStringAsFixed(1)}%',
+                    delta: '${metrics.notificationsSentToday} sent today',
                     deltaColor: palette.textMuted(isDark),
                     palette: palette,
                     fontCombo: fontCombo,
                     isDark: isDark,
-                    onTap: () => GoRouter.maybeOf(context)?.go('/whatsapp'),
+                    onTap: () => GoRouter.maybeOf(context)?.go('/notifications'),
                   ),
                 ];
 
@@ -965,10 +965,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                         ),
                         const SizedBox(width: 8),
                         AppButton(
-                          text: 'Remind',
+                          text: 'Notify',
                           size: ButtonSize.sm,
                           variant: ButtonVariant.secondary,
-                          onPressed: () => GoRouter.maybeOf(context)?.go('/whatsapp'),
+                          onPressed: () => GoRouter.maybeOf(context)?.go('/notifications?memberId=${item.memberId}'),
                         ),
                       ],
                     );

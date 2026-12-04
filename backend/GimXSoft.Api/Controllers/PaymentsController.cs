@@ -15,11 +15,16 @@ public class PaymentsController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
     private readonly ICurrentTenantService _tenantService;
+    private readonly INotificationDispatchService? _dispatchService;
 
-    public PaymentsController(ApplicationDbContext context, ICurrentTenantService tenantService)
+    public PaymentsController(
+        ApplicationDbContext context,
+        ICurrentTenantService tenantService,
+        INotificationDispatchService? dispatchService = null)
     {
         _context = context;
         _tenantService = tenantService;
+        _dispatchService = dispatchService;
     }
 
     [HttpGet]
@@ -109,6 +114,21 @@ public class PaymentsController : ControllerBase
 
         _context.PaymentTransactions.Add(payment);
         await _context.SaveChangesAsync();
+
+        if (_dispatchService != null)
+        {
+            await _dispatchService.TriggerWorkflowAsync(
+                tenantId,
+                NotificationAutomationWorkflow.PaymentConfirmation,
+                member,
+                new Dictionary<string, string>
+                {
+                    ["Amount"] = $"₹{payment.Amount:N0}"
+                },
+                "/member/payments",
+                $"PaymentConfirm:{payment.Id}"
+            );
+        }
 
         var branch = await _context.Branches.FindAsync(payment.BranchId);
 

@@ -332,7 +332,70 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(selectedBranch: branch);
   }
 
+  Future<bool> activateMemberPortal({
+    required String tenantSlug,
+    required String email,
+    required String password,
+    String? memberCode,
+  }) async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final res = await _apiClient.dio.post(
+        ApiConstants.activateMemberPortal,
+        data: {
+          'tenantSlug': tenantSlug.trim(),
+          'email': email.trim(),
+          'password': password,
+          if (memberCode != null && memberCode.trim().isNotEmpty) 'memberCode': memberCode.trim(),
+        },
+      );
+
+      final data = res.data;
+      final token = data['accessToken'] as String;
+      final refreshToken = data['refreshToken'] as String;
+      final user = UserModel.fromJson(data['user']);
+      final tenant = TenantModel.fromJson(data['tenant']);
+      final branches = (data['branches'] as List).map((b) => BranchModel.fromJson(b)).toList();
+      final selectedBranch = branches.isNotEmpty ? branches.first : null;
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('access_token', token);
+      await prefs.setString('refresh_token', refreshToken);
+      await prefs.setString('tenant_id', tenant.id);
+      if (selectedBranch != null) await prefs.setString('branch_id', selectedBranch.id);
+      await prefs.setString('user_data', jsonEncode(user.toJson()));
+      await prefs.setString('tenant_data', jsonEncode(tenant.toJson()));
+
+      _apiClient.updateCredentials(token: token, tenantId: tenant.id, branchId: selectedBranch?.id);
+
+      state = AuthState(
+        isAuthenticated: true,
+        isLoading: false,
+        user: user,
+        tenant: tenant,
+        branches: branches,
+        selectedBranch: selectedBranch,
+      );
+      return true;
+    } on DioException catch (e) {
+      final msg = e.response?.data?['message'] ?? 'Member portal activation failed.';
+      state = state.copyWith(isLoading: false, errorMessage: msg.toString());
+      return false;
+    } catch (_) {
+      state = state.copyWith(isLoading: false, errorMessage: 'Unexpected error occurred.');
+      return false;
+    }
+  }
+
   Future<void> logout() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final registeredDeviceId = prefs.getString('registered_device_id');
+      if (registeredDeviceId != null && registeredDeviceId.isNotEmpty) {
+        await _apiClient.dio.delete('${ApiConstants.notificationDevices}/$registeredDeviceId');
+        await prefs.remove('registered_device_id');
+      }
+    } catch (_) {}
     await _apiClient.clearCredentials();
     state = const AuthState(isAuthenticated: false);
   }

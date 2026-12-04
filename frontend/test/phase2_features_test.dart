@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/measurements/measurement_models.dart';
-import 'package:frontend/features/whatsapp/whatsapp_models.dart';
+import 'package:frontend/features/notifications/models/notification_model.dart';
 import 'package:frontend/features/workouts/workout_models.dart';
 
 void main() {
@@ -132,51 +132,52 @@ void main() {
     });
   });
 
-  group('Phase 2: WhatsApp Cloud Platform Integration & Scheduler Tests', () {
-    test('WhatsAppIntegrationModel parses WABA credentials and health status', () {
+  group('Firebase Notification & Engagement Hub Integration Tests', () {
+    test('FirebaseIntegrationModel parses project status and archived WhatsApp count', () {
       final json = {
-        'id': 'waba-01',
-        'wabaId': '109283746592837',
-        'phoneNumberId': '105938472910482',
-        'displayPhoneNumber': '+1 (555) 234-9428',
-        'businessPortfolioName': 'Titan Performance Club',
-        'connectionStatus': 'Connected',
-        'healthStatus': 'HEALTHY',
-        'costPerUtilityMessage': 0.005,
-        'costPerMarketingMessage': 0.025,
-        'timeZoneId': 'Asia/Kolkata',
-        'lastSyncedAt': '2026-11-02T10:00:00Z',
-        'webhookUrl': 'http://localhost:5128/api/whatsapp/webhook',
-        'webhookVerifyToken': 'GIMXSOFT_WHATSAPP_WEBHOOK_VERIFY_TOKEN',
+        'id': 'fcm-int-01',
+        'projectId': 'gimxsoft-prod',
+        'androidConfigured': true,
+        'iosConfigured': true,
+        'webPushConfigured': true,
+        'defaultTimeZoneId': 'Asia/Kolkata',
+        'backendCredentialsConfigured': true,
+        'healthStatus': 'READY',
+        'legacyWhatsAppMessagesArchived': 8,
       };
 
-      final waba = WhatsAppIntegrationModel.fromJson(json);
+      final fcm = FirebaseIntegrationModel.fromJson(json);
 
-      expect(waba.isConnected, true);
-      expect(waba.healthStatus, 'HEALTHY');
-      expect(waba.wabaId, '109283746592837');
-      expect(waba.timeZoneId, 'Asia/Kolkata');
+      expect(fcm.backendCredentialsConfigured, true);
+      expect(fcm.healthStatus, 'READY');
+      expect(fcm.projectId, 'gimxsoft-prod');
+      expect(fcm.defaultTimeZoneId, 'Asia/Kolkata');
+      expect(fcm.legacyWhatsAppMessagesArchived, 8);
     });
 
-    test('ScheduledMessageModel parses pending status and trigger type', () {
+    test('NotificationMessageModel parses Queued / AcceptedByFCM status and deepLink', () {
       final json = {
-        'id': 'sched-msg-01',
+        'id': 'notif-msg-01',
         'memberId': 'mem-01',
-        'recipientPhone': '+15553018841',
-        'recipientName': 'James Wilson',
-        'templateName': 'daily_workout_delivery',
-        'messageContent': 'Hi James, your workout for today is Chest & Delts Hypertrophy.',
-        'scheduledForUtc': '2026-11-03T01:30:00Z',
-        'status': 'Pending',
-        'triggerType': 'DailyWorkout',
-        'createdAt': '2026-11-02T12:00:00Z',
+        'devicePlatform': 'Android',
+        'templateCode': 'daily_workout_plan',
+        'category': 'DailyWorkoutPlan',
+        'title': 'Your workout is ready, James Wilson',
+        'body': 'Today routine at Titan Fitness is Chest & Delts Hypertrophy.',
+        'deepLink': '/member/workouts',
+        'status': 'AcceptedByFCM',
+        'fcmMessageId': 'projects/gimxsoft/messages/123',
+        'retryCount': 0,
+        'isTest': false,
+        'createdAtUtc': '2026-12-04T06:00:00Z',
       };
 
-      final msg = ScheduledMessageModel.fromJson(json);
+      final msg = NotificationMessageModel.fromJson(json);
 
-      expect(msg.isPending, true);
-      expect(msg.triggerType, 'DailyWorkout');
-      expect(msg.templateName, 'daily_workout_delivery');
+      expect(msg.isAccepted, true);
+      expect(msg.category, 'DailyWorkoutPlan');
+      expect(msg.deepLink, '/member/workouts');
+      expect(msg.templateCode, 'daily_workout_plan');
     });
   });
 }

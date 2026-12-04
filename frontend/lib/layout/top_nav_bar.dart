@@ -40,8 +40,8 @@ class TopNavBar extends ConsumerWidget implements PreferredSizeWidget {
       pageTitle = 'Membership Plans';
     } else if (currentPath.contains('members')) {
       pageTitle = 'Members';
-    } else if (currentPath.contains('whatsapp')) {
-      pageTitle = 'WhatsApp Hub';
+    } else if (currentPath.contains('notifications')) {
+      pageTitle = 'Notification Hub';
     } else if (currentPath.contains('attendance')) {
       pageTitle = 'Attendance Terminal';
     } else if (currentPath.contains('payments')) {

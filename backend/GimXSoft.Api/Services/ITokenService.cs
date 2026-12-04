@@ -45,6 +45,11 @@ public class TokenService : ITokenService
             claims.Add(new Claim("branch_id", user.BranchId.Value.ToString()));
         }
 
+        if (user.MemberId.HasValue)
+        {
+            claims.Add(new Claim("member_id", user.MemberId.Value.ToString()));
+        }
+
         var expiresMinutes = int.TryParse(jwtSettings["ExpireMinutes"], out var exp) ? exp : 120;
 
         var token = new JwtSecurityToken(

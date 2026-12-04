@@ -10,8 +10,8 @@ class DashboardMetricsModel {
   final double membershipRenewalRate;
   final int newLeadsThisMonth;
   final double leadConversionRate;
-  final int whatsAppSentToday;
-  final double whatsAppDeliveryRate;
+  final int notificationsSentToday;
+  final double notificationsAcceptanceRate;
   final List<MonthlyRevenueItem> monthlyRevenueChart;
   final List<MemberAcquisitionItem> memberAcquisitionChart;
   final List<AttendanceTrendItem> attendanceTrendsChart;
@@ -34,8 +34,8 @@ class DashboardMetricsModel {
     required this.membershipRenewalRate,
     this.newLeadsThisMonth = 0,
     this.leadConversionRate = 0.0,
-    this.whatsAppSentToday = 48,
-    this.whatsAppDeliveryRate = 98.4,
+    this.notificationsSentToday = 0,
+    this.notificationsAcceptanceRate = 0.0,
     required this.monthlyRevenueChart,
     required this.memberAcquisitionChart,
     required this.attendanceTrendsChart,
@@ -60,8 +60,8 @@ class DashboardMetricsModel {
       membershipRenewalRate: (json['membershipRenewalRate'] as num?)?.toDouble() ?? 0.0,
       newLeadsThisMonth: json['newLeadsThisMonth'] ?? 0,
       leadConversionRate: (json['leadConversionRate'] as num?)?.toDouble() ?? 0.0,
-      whatsAppSentToday: (json['whatsAppSentToday'] as num?)?.toInt() ?? 48,
-      whatsAppDeliveryRate: (json['whatsAppDeliveryRate'] as num?)?.toDouble() ?? 98.4,
+      notificationsSentToday: (json['notificationsSentToday'] as num?)?.toInt() ?? 0,
+      notificationsAcceptanceRate: (json['notificationsAcceptanceRate'] as num?)?.toDouble() ?? 0.0,
       monthlyRevenueChart: (json['monthlyRevenueChart'] as List? ?? [])
           .map((e) => MonthlyRevenueItem.fromJson(e))
           .toList(),

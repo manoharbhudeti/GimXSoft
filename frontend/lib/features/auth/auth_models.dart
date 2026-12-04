@@ -5,6 +5,7 @@ class UserModel {
   final String role;
   final String? phone;
   final String? avatarUrl;
+  final String? memberId;
 
   const UserModel({
     required this.id,
@@ -13,7 +14,10 @@ class UserModel {
     required this.role,
     this.phone,
     this.avatarUrl,
+    this.memberId,
   });
+
+  bool get isMember => role.toLowerCase() == 'member';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -23,6 +27,7 @@ class UserModel {
       role: json['role'] ?? 'GymOwner',
       phone: json['phone'],
       avatarUrl: json['avatarUrl'],
+      memberId: json['memberId']?.toString(),
     );
   }
 
@@ -33,6 +38,7 @@ class UserModel {
     'role': role,
     'phone': phone,
     'avatarUrl': avatarUrl,
+    'memberId': memberId,
   };
 }
 

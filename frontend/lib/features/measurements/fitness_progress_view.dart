@@ -657,13 +657,13 @@ class _FitnessProgressViewState extends ConsumerState<FitnessProgressView>
   Widget _buildOnboardingJourney(MemberOnboardingJourneyModel journey, bool isDark) {
     final stages = [
       {'title': '1. Registration Completed', 'status': journey.registrationCompleted, 'key': 'RegistrationCompleted'},
-      {'title': '2. WhatsApp Communication Consent Collected', 'status': journey.consentCollected, 'key': 'ConsentCollected'},
+      {'title': '2. Push Notification Consent Collected', 'status': journey.consentCollected, 'key': 'ConsentCollected'},
       {'title': '3. Automated Welcome Message Sent', 'status': journey.welcomeSent, 'key': 'WelcomeSent'},
       {'title': '4. Physical Health & Fitness Assessment', 'status': journey.assessmentCompleted, 'key': 'AssessmentCompleted'},
       {'title': '5. Initial Body Measurements Recorded', 'status': journey.initialMeasurementDone, 'key': 'InitialMeasurementDone'},
       {'title': '6. Personal Trainer Assigned', 'status': journey.trainerAssigned, 'key': 'TrainerAssigned'},
       {'title': '7. Personalised Workout Plan Assigned', 'status': journey.workoutPlanAssigned, 'key': 'WorkoutPlanAssigned'},
-      {'title': '8. First Daily Workout Routine Delivered via WhatsApp', 'status': journey.firstWorkoutDelivered, 'key': 'FirstWorkoutDelivered'},
+      {'title': '8. First Daily Workout Routine Pushed via Firebase FCM', 'status': journey.firstWorkoutDelivered, 'key': 'FirstWorkoutDelivered'},
       {'title': '9. First-Week Progress Review Check-in', 'status': journey.firstWeekReviewDone, 'key': 'FirstWeekReviewDone'},
     ];
 

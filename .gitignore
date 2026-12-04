@@ -33,3 +33,13 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Environment & Firebase private/platform secrets
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+frontend/android/local.properties

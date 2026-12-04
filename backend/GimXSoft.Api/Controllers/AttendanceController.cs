@@ -276,7 +276,7 @@ public class AttendanceController : ControllerBase
             PlanStatus: "Active Pro Access",
             NewOccupancy: newOccupancy,
             Timestamp: DateTime.UtcNow,
-            Message: $"Turnstile #01 Unlocked. Welcome, {memberName}! WhatsApp check-in receipt triggered."
+            Message: $"Turnstile #01 Unlocked. Welcome, {memberName}! Firebase check-in notification queued."
         ));
     }
 }

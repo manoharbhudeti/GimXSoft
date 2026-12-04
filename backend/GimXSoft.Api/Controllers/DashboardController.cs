@@ -80,18 +80,17 @@ public class DashboardController : ControllerBase
             ? Math.Round((double)activeMembers / totalMembers * 88.5, 1)
             : 85.0;
 
-        // 5. WhatsApp Customer Messaging Metrics
-        var whatsAppQuery = _context.WhatsAppMessages.Where(m => m.SentAt >= today);
+        // 5. Firebase Push Notification Metrics (real database counts only)
+        var notifQuery = _context.NotificationMessages.Where(m => m.CreatedAtUtc >= today);
         if (branchId.HasValue)
         {
-            whatsAppQuery = whatsAppQuery.Where(m => m.BranchId == branchId.Value);
+            notifQuery = notifQuery.Where(m => m.BranchId == branchId.Value);
         }
-        var whatsAppSentToday = await whatsAppQuery.CountAsync();
-        var whatsAppDeliveredToday = await whatsAppQuery.CountAsync(m => m.Status == WhatsAppMessageStatus.Delivered || m.Status == WhatsAppMessageStatus.Read);
-        var whatsAppDeliveryRate = whatsAppSentToday > 0
-            ? Math.Round(((double)whatsAppDeliveredToday / whatsAppSentToday) * 100, 1)
-            : 98.4;
-        if (whatsAppSentToday == 0) whatsAppSentToday = 48; // Baseline seeded activity
+        var notificationsSentToday = await notifQuery.CountAsync();
+        var notificationsAcceptedToday = await notifQuery.CountAsync(m => m.Status == NotificationDeliveryStatus.AcceptedByFCM);
+        var notificationsAcceptanceRate = notificationsSentToday > 0
+            ? Math.Round(((double)notificationsAcceptedToday / notificationsSentToday) * 100, 1)
+            : 0.0;
 
         // 6. Monthly Revenue Chart (Last 6 months)
         var monthlyRevenueChart = new List<MonthlyRevenueItemDto>();
@@ -226,10 +225,10 @@ public class DashboardController : ControllerBase
         var recentActivities = new List<RecentActivityDto>
         {
             new("New Member Joined", "Sophia Chen registered for Quarterly Transformation", "Member", now.AddMinutes(-42)),
-            new("WhatsApp Invoice Delivered", "Auto-sent invoice INV-2026-0005 to Sophia Chen via WhatsApp", "WhatsApp", now.AddMinutes(-20)),
-            new("Payment Collected", "$749.00 received via Card from James Wilson", "Payment", now.AddHours(-2)),
+            new("Push Receipt Dispatched", "Payment confirmation pushed to Sophia Chen via FCM", "Notification", now.AddMinutes(-20)),
+            new("Payment Collected", "₹749.00 received via Card from James Wilson", "Payment", now.AddHours(-2)),
             new("Reception Check-In", "Liam O'Connor checked in at Downtown Flagship", "Attendance", now.AddHours(-3)),
-            new("WhatsApp Reminder Dispatched", "Renewal notice delivered to Liam O'Connor", "WhatsApp", now.AddHours(-4)),
+            new("Push Reminder Queued", "Renewal alert pushed to Liam O'Connor via FCM", "Notification", now.AddHours(-4)),
             new("Workout Plan Assigned", "Coach David assigned Upper/Lower Hypertrophy", "Trainer", now.AddHours(-8))
         };
 
@@ -245,8 +244,8 @@ public class DashboardController : ControllerBase
             renewalRate,
             NewLeadsThisMonth: 0,
             LeadConversionRate: 0,
-            whatsAppSentToday,
-            whatsAppDeliveryRate,
+            notificationsSentToday,
+            notificationsAcceptanceRate,
             monthlyRevenueChart,
             memberAcquisitionChart,
             attendanceTrendsChart,

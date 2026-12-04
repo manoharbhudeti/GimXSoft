@@ -631,5 +631,24 @@ In commit `78bf2fa`, a critical issue regarding multi-tenancy isolation was reso
 - **Strict `.gitignore` Policies (`d7c8ba4`)**: Added `.gitignore` rules to `backend/GimXSoft.Api/.gitignore` preventing accidental commits of `.env`, build directories (`bin/`, `obj/`, `publish/`), IDE settings, and database files.
 - **Static Analyzer Cleanliness (`ac2f41f`)**: Configured `frontend/analysis_options.yaml` to exclude `build/**`, `web/**`, and `windows/**` to prevent false positive lint warnings on generated Flutter platform code.
 
+---
+
+## 11. Firebase Cloud Messaging (FCM) Migration & Notification Hub
+
+### 11.1 Legacy WhatsApp Cloud API Removal & Data Preservation
+- Removed active Meta Graph API integration and legacy WhatsApp messaging modules (`WhatsAppController`, `WhatsAppHub`, `IWhatsAppCloudApiClient`, `WhatsAppSchedulerBackgroundService`, `WhatsAppDTOs`, `features/whatsapp/`), replacing navigation with **Notification Hub** (`/notifications` with `/whatsapp` redirect fallback).
+- Preserved historical `WhatsApp*` database tables and records intact in `ApplicationDbContext` (`legacyWhatsAppMessagesArchived = 12` surfaced on `/api/notifications/config` for audit continuity).
+
+### 11.2 Backend Notification Architecture & Schema Upgrade
+- **Schema & Safe Migrations (`NotificationSchemaMigrator.cs`, `NotificationEntities.cs`, `ApplicationDbContext.cs`)**: Added `FirebaseIntegrations`, `MemberDevices`, `NotificationTemplates`, `NotificationMessages`, `NotificationCampaigns`, `NotificationCampaignRecipients`, `NotificationAutomationRules`, `NotificationPreferences`, `NotificationConsents`, `NotificationSuppressions`, `NotificationDeliveryAttempts`, and `Users.MemberId` across SQLite and PostgreSQL using direct `DbCommand` DDL execution (avoiding EF format-string interpolation errors on SQL JSON defaults like `'{}'`).
+- **FCM Engine & Scheduler**: Implemented `FirebaseAdminFcmSender`, `NotificationTemplateRenderer` (placeholder validation & XSS/unsafe link sanitization), `INotificationDispatchService` (500-token multicast batching and honest `Queued` / `Processing` / `AcceptedByFCM` / `Failed` / `RetryScheduled` / `InvalidToken` / `Cancelled` status tracking), `NotificationHub` (`/hubs/notifications`), and `NotificationSchedulerBackgroundService`.
+- **RBAC & Tenant Isolation**: Derived tenant and member context strictly from authenticated JWT claims (`TenantResolutionMiddleware`, `ITokenService`, `ICurrentTenantService`), masked raw `FcmToken` values in API DTOs and logs, and enforced `[Authorize]` role separation between staff endpoints (`NotificationsController`) and member self-service (`MemberPortalController`).
+
+### 11.3 Member Companion Portal, Mobile/Web Push & Hub UI
+- **Staff Notification Hub (`frontend/lib/features/notifications/`)**: 7-tab workspace (Overview Analytics, Individual Send, Broadcast Campaigns, Template Manager with live mobile notification preview, Automation Rules, Registered Devices, and Firebase Integration Settings).
+- **Member Portal (`frontend/lib/features/member_portal/`, `/member/*`)**: Member-authenticated experience for push onboarding, workout routines, membership/payments/progress views, notification history, and granular opt-in/opt-out preferences.
+- **Platform Support**: Configured `firebase_core` + `firebase_messaging`, Flutter Web `firebase-messaging-sw.js`, Android (`POST_NOTIFICATIONS`, `gimxsoft_alerts`), and iOS (`remote-notification`) templates alongside live setup documentation (`FIREBASE_NOTIFICATION_ARCHITECTURE.md`, `FIREBASE_SETUP_GUIDE.md`, `NOTIFICATION_API_DOCUMENTATION.md`, `NOTIFICATION_MIGRATION_GUIDE.md`, and `NOTIFICATION_TEST_REPORT.md`).
+
+
 
 

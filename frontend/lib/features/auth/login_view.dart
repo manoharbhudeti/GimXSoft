@@ -362,7 +362,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                     ),
                                     const SizedBox(height: DesignTokens.space16),
                                     Text(
-                                      'An all-in-one gym operations console unifying turnstile check-ins, 1-on-1 WhatsApp automation, UPI billing, staff RBAC, and multi-branch telemetry.',
+                                      'An all-in-one gym operations console unifying turnstile check-ins, Firebase push notification automation, UPI billing, staff RBAC, and multi-branch telemetry.',
                                       style: fontCombo.bodyStyleBuilder(
                                         fontSize: 14,
                                         color: palette.textSecondary(isDark),
@@ -391,9 +391,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                     ),
                                     const SizedBox(height: DesignTokens.space12),
                                     _FeatureBullet(
-                                      icon: Icons.chat_rounded,
-                                      title: 'WhatsApp Business Cloud Hub',
-                                      subtitle: '1-on-1 member messaging and automated dues reminders',
+                                      icon: Icons.notifications_active_rounded,
+                                      title: 'Notification & Engagement Hub (FCM)',
+                                      subtitle: 'Member push alerts, daily workouts, and automated dues reminders',
                                       palette: palette,
                                       fontCombo: fontCombo,
                                       isDark: isDark,
@@ -583,6 +583,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 _DemoChip(
                   label: 'Personal Trainer',
                   onTap: () => _quickFill('david.trainer@titanfit.com', 'Trainer123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
+                  isDark: isDark,
+                ),
+                _DemoChip(
+                  label: 'Member App (Demo)',
+                  onTap: () => _quickFill('member@titanfit.com', 'Member123!'),
                   palette: palette,
                   fontCombo: fontCombo,
                   isDark: isDark,

@@ -83,7 +83,8 @@ public class AuthController : ControllerBase
             user.Role.ToString(),
             user.Phone,
             user.AvatarUrl,
-            user.IsActive
+            user.IsActive,
+            user.MemberId
         );
 
         var tenantDto = new TenantSummaryDto(
@@ -460,7 +461,7 @@ public class AuthController : ControllerBase
             ))
             .ToListAsync();
 
-        var userDto = new UserDto(user.Id, user.TenantId, user.BranchId, user.FullName, user.Email, user.Role.ToString(), user.Phone, user.AvatarUrl, user.IsActive);
+        var userDto = new UserDto(user.Id, user.TenantId, user.BranchId, user.FullName, user.Email, user.Role.ToString(), user.Phone, user.AvatarUrl, user.IsActive, user.MemberId);
         var tenantDto = new TenantSummaryDto(user.Tenant!.Id, user.Tenant.Name, user.Tenant.Slug, user.Tenant.LogoUrl, user.Tenant.SubscriptionPlan, user.Tenant.SubscriptionStatus, user.Tenant.MaxBranches, user.Tenant.MaxMembers);
 
         return Ok(new LoginResponse(newAccessToken, newRefreshToken, DateTime.UtcNow.AddMinutes(120), userDto, tenantDto, branches));
@@ -485,7 +486,8 @@ public class AuthController : ControllerBase
             user.Role.ToString(),
             user.Phone,
             user.AvatarUrl,
-            user.IsActive
+            user.IsActive,
+            user.MemberId
         ));
     }
 
@@ -508,6 +510,89 @@ public class AuthController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok(new { success = true, message = "Password updated successfully." });
+    }
+
+    /// <summary>
+    /// Allows an existing gym member (verified against CRM Member record by TenantSlug + Email [+ optional MemberCode])
+    /// to activate their Member Companion Portal login for push notifications, workouts, and membership views.
+    /// </summary>
+    [HttpPost("activate-member-portal")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginResponse>> ActivateMemberPortal([FromBody] ActivateMemberPortalRequest request)
+    {
+        var tenant = await _context.Tenants
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(t => t.Slug == request.TenantSlug.Trim().ToLower() && t.IsActive);
+        if (tenant == null)
+        {
+            return NotFound(new { message = "Gym workspace slug not found or inactive." });
+        }
+
+        var normalizedEmail = request.Email.Trim().ToLower();
+        var memberQuery = _context.Members
+            .IgnoreQueryFilters()
+            .Where(m => m.TenantId == tenant.Id && m.Email.ToLower() == normalizedEmail);
+
+        if (!string.IsNullOrWhiteSpace(request.MemberCode))
+        {
+            var normalizedCode = request.MemberCode.Trim();
+            memberQuery = memberQuery.Where(m => m.MemberCode == normalizedCode);
+        }
+
+        var member = await memberQuery.FirstOrDefaultAsync();
+        if (member == null)
+        {
+            return NotFound(new { message = "No matching gym member profile found in this workspace. Contact your gym front desk." });
+        }
+
+        var existingUser = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.TenantId == tenant.Id && u.Email.ToLower() == normalizedEmail);
+        if (existingUser != null)
+        {
+            return Conflict(new { message = "An account with this email already exists in this workspace. Please sign in instead." });
+        }
+
+        var memberUser = new User
+        {
+            TenantId = tenant.Id,
+            BranchId = member.BranchId,
+            MemberId = member.Id,
+            FullName = $"{member.FirstName} {member.LastName}".Trim(),
+            Email = normalizedEmail,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
+            Role = UserRole.Member,
+            Phone = member.Phone,
+            IsActive = true
+        };
+
+        var accessToken = _tokenService.GenerateAccessToken(memberUser);
+        var refreshToken = _tokenService.GenerateRefreshToken();
+        memberUser.RefreshToken = refreshToken;
+        memberUser.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
+
+        _context.Users.Add(memberUser);
+        await _context.SaveChangesAsync();
+
+        var branches = await _context.Branches
+            .IgnoreQueryFilters()
+            .Where(b => b.TenantId == tenant.Id && b.IsActive)
+            .Select(b => new BranchDto(
+                b.Id, b.TenantId, b.Name, b.Code, b.Address, b.City, b.Phone, b.Email, b.IsActive, b.CreatedAt
+            ))
+            .ToListAsync();
+
+        var userDto = new UserDto(
+            memberUser.Id, memberUser.TenantId, memberUser.BranchId,
+            memberUser.FullName, memberUser.Email, memberUser.Role.ToString(),
+            memberUser.Phone, memberUser.AvatarUrl, memberUser.IsActive, memberUser.MemberId
+        );
+        var tenantDto = new TenantSummaryDto(
+            tenant.Id, tenant.Name, tenant.Slug, tenant.LogoUrl,
+            tenant.SubscriptionPlan, tenant.SubscriptionStatus, tenant.MaxBranches, tenant.MaxMembers
+        );
+
+        return Ok(new LoginResponse(accessToken, refreshToken, DateTime.UtcNow.AddMinutes(120), userDto, tenantDto, branches));
     }
 }
 

@@ -97,19 +97,27 @@ class MetricStatCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  subtitle ?? 'vs last month',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted(isDark),
+                Expanded(
+                  child: Text(
+                    subtitle ?? 'vs last month',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted(isDark),
+                    ),
                   ),
                 ),
               ] else if (subtitle != null) ...[
-                Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted(isDark),
+                Expanded(
+                  child: Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted(isDark),
+                    ),
                   ),
                 ),
               ],

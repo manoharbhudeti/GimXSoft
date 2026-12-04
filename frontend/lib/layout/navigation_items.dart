@@ -41,9 +41,9 @@ const List<NavigationItem> kNavigationItems = [
     icon: Icons.receipt_long_rounded,
   ),
   NavigationItem(
-    title: 'WhatsApp Centre',
-    path: '/whatsapp',
-    icon: Icons.chat_rounded,
+    title: 'Notification Hub',
+    path: '/notifications',
+    icon: Icons.notifications_active_rounded,
     badgeCount: 2,
   ),
   NavigationItem(

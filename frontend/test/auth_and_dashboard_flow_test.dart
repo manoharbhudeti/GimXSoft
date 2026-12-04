@@ -96,8 +96,8 @@ void main() {
       pendingPayments: 640,
       todaysAttendance: 38,
       membershipRenewalRate: 91.4,
-      whatsAppSentToday: 48,
-      whatsAppDeliveryRate: 98.4,
+      notificationsSentToday: 48,
+      notificationsAcceptanceRate: 98.4,
       monthlyRevenueChart: [
         MonthlyRevenueItem(month: 'Jun', revenue: 12000, count: 40),
         MonthlyRevenueItem(month: 'Jul', revenue: 14500, count: 45),
@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Check in'), findsOneWidget);
     expect(find.text('Upcoming expirations'), findsOneWidget);
     expect(find.text('Priya Nair'), findsOneWidget);
-    expect(find.text('Remind'), findsOneWidget);
+    expect(find.text('Notify'), findsOneWidget);
     expect(find.text('Peak attendance days'), findsOneWidget);
     expect(find.text('Recent payments'), findsOneWidget);
     expect(find.text('Aarav Mehta'), findsOneWidget);
@@ -194,8 +194,8 @@ void main() {
       pendingPayments: 640,
       todaysAttendance: 38,
       membershipRenewalRate: 91.4,
-      whatsAppSentToday: 48,
-      whatsAppDeliveryRate: 98.4,
+      notificationsSentToday: 48,
+      notificationsAcceptanceRate: 98.4,
       monthlyRevenueChart: [
         MonthlyRevenueItem(month: 'Jun', revenue: 12000, count: 40),
         MonthlyRevenueItem(month: 'Jul', revenue: 14500, count: 45),
@@ -239,7 +239,7 @@ void main() {
         GoRoute(path: '/dashboard', builder: (_, __) => const DashboardView()),
         GoRoute(path: '/members', builder: (_, __) => const Scaffold(body: Text('Members Screen'))),
         GoRoute(path: '/attendance', builder: (_, __) => const Scaffold(body: Text('Attendance Screen'))),
-        GoRoute(path: '/whatsapp', builder: (_, __) => const Scaffold(body: Text('WhatsApp Screen'))),
+        GoRoute(path: '/notifications', builder: (_, __) => const Scaffold(body: Text('Notifications Screen'))),
         GoRoute(path: '/memberships', builder: (_, __) => const Scaffold(body: Text('Memberships Screen'))),
         GoRoute(path: '/payments', builder: (_, __) => const Scaffold(body: Text('Payments Screen'))),
         GoRoute(path: '/workout-scheduler', builder: (_, __) => const Scaffold(body: Text('Scheduler Screen'))),
@@ -308,12 +308,12 @@ void main() {
     router.go('/dashboard');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    final remindBtn = find.descendant(of: find.byType(DashboardView), matching: find.text('Remind'));
-    await tester.ensureVisible(remindBtn);
-    await tester.tap(remindBtn);
+    final notifyBtn = find.descendant(of: find.byType(DashboardView), matching: find.text('Notify'));
+    await tester.ensureVisible(notifyBtn);
+    await tester.tap(notifyBtn);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('WhatsApp Screen'), findsOneWidget);
+    expect(find.text('Notifications Screen'), findsOneWidget);
 
     router.go('/dashboard');
     await tester.pump();

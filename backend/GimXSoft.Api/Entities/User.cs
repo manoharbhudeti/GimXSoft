@@ -9,7 +9,8 @@ public enum UserRole
     BranchManager,
     Receptionist,
     Trainer,
-    Accountant
+    Accountant,
+    Member
 }
 
 public class User
@@ -17,6 +18,7 @@ public class User
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TenantId { get; set; }
     public Guid? BranchId { get; set; } // Nullable if access across all branches
+    public Guid? MemberId { get; set; } // Set server-side when Role == UserRole.Member
 
     [Required]
     [MaxLength(100)]
@@ -47,5 +49,6 @@ public class User
     // Navigation properties
     public Tenant? Tenant { get; set; }
     public Branch? Branch { get; set; }
+    public Member? Member { get; set; }
 }
 

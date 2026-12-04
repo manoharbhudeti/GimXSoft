@@ -75,7 +75,7 @@ void main() {
     expect(find.text('TRY 1 MONTH FREE'), findsOneWidget);
     expect(find.text('₹2,000'), findsWidgets);
     expect(find.text('1-Month 100% Free Trial with full unrestricted access'), findsOneWidget);
-    expect(find.text('1-on-1 Individual WhatsApp messaging (Meta Cloud API)'), findsOneWidget);
+    expect(find.text('Firebase Cloud Messaging Hub for member Android, iOS & Web push'), findsOneWidget);
     expect(find.text('Turnstile RFID & QR attendance integration (99.98% uptime)'), findsOneWidget);
     expect(find.text('7-Day workout splits, biometrics & BMI tracking'), findsOneWidget);
     expect(find.text('Automated UPI QR payments & GST tax invoice PDFs'), findsOneWidget);
