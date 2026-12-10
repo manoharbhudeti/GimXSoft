@@ -1,5 +1,5 @@
 class ApiConstants {
-  static const String baseUrl = 'http://localhost:5128/api';
+  static const String baseUrl = 'https://api.gymxsoft.online/api';
 
   // Auth & Subscription Trial
   static const String login = '/auth/login';

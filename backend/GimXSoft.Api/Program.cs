@@ -125,12 +125,22 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 // 4. Add CORS for Flutter Web
+const string flutterWebCorsPolicy = "FlutterWeb";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy(flutterWebCorsPolicy, policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
-              .AllowAnyMethod()
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins);
+        }
+        else
+        {
+            policy.SetIsOriginAllowed(_ => true);
+        }
+
+        policy.AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()
               .WithExposedHeaders("X-Total-Count", "Content-Disposition");
@@ -218,7 +228,8 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("EnableS
     });
 }
 
-app.UseCors("AllowAll");
+app.UseRouting();
+app.UseCors(flutterWebCorsPolicy);
 
 app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>();
