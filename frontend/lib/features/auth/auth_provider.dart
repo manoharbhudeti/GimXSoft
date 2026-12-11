@@ -9,6 +9,7 @@ import 'auth_models.dart';
 class AuthState {
   final bool isAuthenticated;
   final bool isLoading;
+  final bool isCheckingSession;
   final UserModel? user;
   final TenantModel? tenant;
   final List<BranchModel> branches;
@@ -18,6 +19,7 @@ class AuthState {
   const AuthState({
     this.isAuthenticated = false,
     this.isLoading = false,
+    this.isCheckingSession = false,
     this.user,
     this.tenant,
     this.branches = const [],
@@ -28,6 +30,7 @@ class AuthState {
   AuthState copyWith({
     bool? isAuthenticated,
     bool? isLoading,
+    bool? isCheckingSession,
     UserModel? user,
     TenantModel? tenant,
     List<BranchModel>? branches,
@@ -37,6 +40,7 @@ class AuthState {
     return AuthState(
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       isLoading: isLoading ?? this.isLoading,
+      isCheckingSession: isCheckingSession ?? this.isCheckingSession,
       user: user ?? this.user,
       tenant: tenant ?? this.tenant,
       branches: branches ?? this.branches,
@@ -53,7 +57,7 @@ class AuthNotifier extends Notifier<AuthState> {
   AuthState build() {
     _apiClient = ref.watch(apiClientProvider);
     _checkAuthSession();
-    return const AuthState(isLoading: true);
+    return const AuthState(isCheckingSession: true);
   }
 
   Future<void> _checkAuthSession() async {
@@ -106,7 +110,11 @@ class AuthNotifier extends Notifier<AuthState> {
       }
     } catch (_) {}
 
-    state = const AuthState(isAuthenticated: false, isLoading: false);
+    state = const AuthState(
+      isAuthenticated: false,
+      isLoading: false,
+      isCheckingSession: false,
+    );
   }
 
   Future<bool> login(String email, String password) async {
@@ -154,7 +162,9 @@ class AuthNotifier extends Notifier<AuthState> {
       );
       return true;
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ?? 'Login failed. Please check your credentials.';
+      final body = e.response?.data;
+      final msg = (body is Map ? (body['message'] ?? body['detail'] ?? body['title']) : null) ??
+          'Login failed. Please check your credentials.';
       state = state.copyWith(isLoading: false, errorMessage: msg.toString());
       return false;
     } catch (e) {

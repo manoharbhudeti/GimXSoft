@@ -18,6 +18,7 @@ class UserModel {
   });
 
   bool get isMember => role.toLowerCase() == 'member';
+  bool get isSuperAdmin => role.toLowerCase() == 'superadmin';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(

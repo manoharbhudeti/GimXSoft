@@ -1,5 +1,22 @@
+import 'package:flutter/foundation.dart';
+
 class ApiConstants {
-  static const String baseUrl = 'https://api.gymxsoft.online/api';
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  static String get baseUrl {
+    if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
+    if (kIsWeb) {
+      final uri = Uri.base;
+      final host = uri.host.toLowerCase();
+      if (host == 'localhost' || host == '127.0.0.1' || host == '0.0.0.0') {
+        if (uri.port == 3000 || uri.port == 8080 || uri.port == 80 || uri.port == 443) {
+          return '${uri.origin}/api';
+        }
+        return '${uri.scheme}://$host:5128/api';
+      }
+    }
+    return 'https://api.gymxsoft.online/api';
+  }
 
   // Auth & Subscription Trial
   static const String login = '/auth/login';
@@ -107,5 +124,12 @@ class ApiConstants {
 
   // Audit Logs
   static const String auditLogs = '/auditlogs';
+  static const String auditLogsExport = '/auditlogs/export';
+
+  // Super Admin Control Plane
+  static const String superAdminOverview = '/super-admin/overview';
+  static const String superAdminTenants = '/super-admin/tenants';
+  static const String superAdminInvoices = '/super-admin/invoices';
+  static const String superAdminExportCsv = '/super-admin/export-csv';
 }
 

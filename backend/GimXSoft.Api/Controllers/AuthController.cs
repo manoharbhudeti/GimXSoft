@@ -28,11 +28,12 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
+        var identifier = request.Email.Trim().ToLower();
         var user = await _context.Users
             .IgnoreQueryFilters()
             .Include(u => u.Tenant)
             .Include(u => u.Branch)
-            .FirstOrDefaultAsync(u => u.Email.ToLower() == request.Email.ToLower());
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == identifier);
 
         if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {

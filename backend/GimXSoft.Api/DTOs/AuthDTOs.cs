@@ -4,7 +4,7 @@ using GimXSoft.Api.Entities;
 namespace GimXSoft.Api.DTOs;
 
 public record LoginRequest(
-    [Required, EmailAddress] string Email,
+    [Required] string Email,
     [Required] string Password
 );
 

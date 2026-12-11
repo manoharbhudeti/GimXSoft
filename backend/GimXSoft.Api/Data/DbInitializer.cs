@@ -1223,9 +1223,72 @@ public static class DbInitializer
 
     public static async Task EnsureNotificationHubBackfillAndDefaultsAsync(ApplicationDbContext context)
     {
+        // 0. Ensure GimXSoft HQ Platform Tenant & SuperAdmin account (userid: superadmin, password: pw)
+        var hqTenant = await context.Tenants.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(t => t.Slug == "gimxsoft-hq");
+        if (hqTenant == null)
+        {
+            hqTenant = new Tenant
+            {
+                Id = Guid.NewGuid(),
+                Name = "GimXSoft HQ Control Plane",
+                Slug = "gimxsoft-hq",
+                SubscriptionPlan = "Platform Control",
+                SubscriptionStatus = "Active",
+                MaxBranches = 999,
+                MaxMembers = 999999,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow.AddYears(-1)
+            };
+            context.Tenants.Add(hqTenant);
+            await context.SaveChangesAsync();
+        }
+
+        var hqBranch = await context.Branches.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(b => b.TenantId == hqTenant.Id);
+        if (hqBranch == null)
+        {
+            hqBranch = new Branch
+            {
+                Id = Guid.NewGuid(),
+                TenantId = hqTenant.Id,
+                Name = "GimXSoft HQ Command",
+                Code = "HQ-00",
+                Address = "Platform Control Plane",
+                City = "HQ",
+                Phone = "+91 80000 00000",
+                Email = "hq@gimxsoft.online",
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow.AddYears(-1)
+            };
+            context.Branches.Add(hqBranch);
+            await context.SaveChangesAsync();
+        }
+
+        var superAdminExists = await context.Users.IgnoreQueryFilters()
+            .AnyAsync(u => u.Email.ToLower() == "superadmin" && u.Role == UserRole.SuperAdmin);
+        if (!superAdminExists)
+        {
+            context.Users.Add(new User
+            {
+                Id = Guid.NewGuid(),
+                TenantId = hqTenant.Id,
+                BranchId = hqBranch.Id,
+                FullName = "GimXSoft HQ Super Admin",
+                Email = "superadmin",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("pw"),
+                Role = UserRole.SuperAdmin,
+                Phone = "+91 90000 00000",
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow.AddYears(-1)
+            });
+            await context.SaveChangesAsync();
+        }
+
         var tenants = await context.Tenants.IgnoreQueryFilters().ToListAsync();
         foreach (var tenant in tenants)
         {
+            if (tenant.Slug == "gimxsoft-hq") continue;
             // 1. Firebase Integration Summary (preserving archived WhatsApp message counts)
             if (!await context.FirebaseIntegrations.IgnoreQueryFilters().AnyAsync(f => f.TenantId == tenant.Id))
             {
@@ -1530,6 +1593,48 @@ public static class DbInitializer
         }
 
         await context.SaveChangesAsync();
+
+        // 6. Seed baseline Platform SaaS Invoices for existing customer gyms if empty
+        if (!await context.PlatformSaaSInvoices.IgnoreQueryFilters().AnyAsync())
+        {
+            var customerTenants = await context.Tenants.IgnoreQueryFilters()
+                .Where(t => t.Slug != "gimxsoft-hq")
+                .OrderBy(t => t.CreatedAt)
+                .ToListAsync();
+
+            var owners = await context.Users.IgnoreQueryFilters()
+                .Where(u => u.Role == UserRole.GymOwner)
+                .ToListAsync();
+
+            int seq = 9041;
+            foreach (var ct in customerTenants)
+            {
+                var owner = owners.FirstOrDefault(o => o.TenantId == ct.Id);
+                var adminName = owner?.FullName ?? "Gym Administrator";
+                var isTrial = ct.SubscriptionPlan.Contains("Trial", StringComparison.OrdinalIgnoreCase);
+                var isEnterprise = ct.SubscriptionPlan.Contains("Enterprise", StringComparison.OrdinalIgnoreCase);
+                var mrr = isTrial ? 0m : (isEnterprise ? 12000m : 2000m);
+                var gstAmount = mrr == 0m ? 0m : Math.Round(mrr * 1.18m, 2);
+
+                context.PlatformSaaSInvoices.Add(new PlatformSaaSInvoice
+                {
+                    TenantId = ct.Id,
+                    InvoiceNumber = $"SAAS-{seq++}",
+                    AdminName = adminName,
+                    GymName = ct.Name,
+                    Channel = isEnterprise ? "NEFT / Corporate" : "UPI AutoPay",
+                    Amount = gstAmount,
+                    Status = ct.SubscriptionStatus.Contains("Past", StringComparison.OrdinalIgnoreCase)
+                        ? "Past Due"
+                        : (isTrial ? "Trial" : "Settled"),
+                    CreatedAtUtc = DateTime.UtcNow.AddDays(-3),
+                    SettledAtUtc = (isTrial || ct.SubscriptionStatus.Contains("Past", StringComparison.OrdinalIgnoreCase))
+                        ? null
+                        : DateTime.UtcNow.AddDays(-3)
+                });
+            }
+            await context.SaveChangesAsync();
+        }
     }
 }
 

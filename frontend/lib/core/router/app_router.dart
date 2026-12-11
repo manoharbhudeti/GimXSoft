@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/attendance/attendance_terminal_view.dart';
@@ -20,31 +21,60 @@ import '../../features/payments/payments_view.dart';
 import '../../features/reports/reports_view.dart';
 import '../../features/settings/settings_view.dart';
 import '../../features/staff/staff_view.dart';
+import '../../features/super_admin/super_admin_view.dart';
 import '../../features/trainers/trainers_view.dart';
 import '../../features/workouts/workout_library_view.dart';
 import '../../features/workouts/workout_scheduler_view.dart';
 import '../../layout/app_shell.dart';
 
+class _AuthRouterRefreshNotifier extends ChangeNotifier {
+  _AuthRouterRefreshNotifier(Ref ref) {
+    ref.listen<AuthState>(authProvider, (prev, next) {
+      if (prev?.isAuthenticated != next.isAuthenticated ||
+          prev?.isCheckingSession != next.isCheckingSession ||
+          prev?.user?.role != next.user?.role) {
+        notifyListeners();
+      }
+    });
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authProvider);
+  final refreshListenable = _AuthRouterRefreshNotifier(ref);
+  ref.onDispose(refreshListenable.dispose);
 
   return GoRouter(
     initialLocation: '/',
+    refreshListenable: refreshListenable,
+    errorBuilder: (context, state) => const LoginView(),
     redirect: (context, state) {
+      final authState = ref.read(authProvider);
       final isAuth = authState.isAuthenticated;
       final isMember = authState.user?.isMember == true;
+      final isSuperAdmin = authState.user?.isSuperAdmin == true;
       final loc = state.matchedLocation;
       final isLoggingIn = loc == '/login' || loc == '/signup' || loc == '/register';
       final isLanding = loc == '/' || loc == '/landing';
       final isMemberRoute = loc == '/member' || loc.startsWith('/member/');
+      final isSuperAdminRoute = loc == '/super-admin' || loc.startsWith('/super-admin/');
 
       if (isLanding) {
+        return null;
+      }
+      // Preserve refreshed protected deep links while initial session hydration finishes.
+      if (!isAuth && !isLoggingIn && authState.isCheckingSession) {
         return null;
       }
       if (!isAuth && !isLoggingIn) {
         return '/login';
       }
       if (isAuth && isLoggingIn) {
+        return isSuperAdmin ? '/super-admin' : (isMember ? '/member' : '/dashboard');
+      }
+      if (isAuth && isSuperAdmin && !isSuperAdminRoute) {
+        return '/super-admin';
+      }
+      if (isAuth && !isSuperAdmin && isSuperAdminRoute) {
         return isMember ? '/member' : '/dashboard';
       }
       if (isAuth && isMember && !isMemberRoute) {
@@ -75,6 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const SignupView(),
+      ),
+      GoRoute(
+        path: '/super-admin',
+        pageBuilder: (context, state) => const NoTransitionPage(child: SuperAdminView()),
       ),
       ShellRoute(
         builder: (context, state, child) => MemberShellView(

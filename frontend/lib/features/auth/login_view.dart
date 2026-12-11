@@ -35,12 +35,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
             _passwordController.text,
           );
       if (success && mounted) {
-        GoRouter.maybeOf(context)?.go('/dashboard');
+        final user = ref.read(authProvider).user;
+        final target = user?.isSuperAdmin == true
+            ? '/super-admin'
+            : (user?.isMember == true ? '/member' : '/dashboard');
+        GoRouter.maybeOf(context)?.go(target);
       }
     }
   }
 
   void _quickFill(String email, String password) {
+    if (ref.read(authProvider).isLoading) return;
     _emailController.text = email;
     _passwordController.text = password;
     _handleLogin();
@@ -91,12 +96,14 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Register Gym Organization',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: palette.textPrimary(isDark),
+                          Expanded(
+                            child: Text(
+                              'Register Gym Organization',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary(isDark),
+                              ),
                             ),
                           ),
                           IconButton(
@@ -155,15 +162,16 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         validator: (v) => (v?.length ?? 0) < 6 ? 'Min 6 characters' : null,
                       ),
                       const SizedBox(height: DesignTokens.space24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 12,
+                        runSpacing: 8,
                         children: [
                           AppButton(
                             text: 'Cancel',
                             variant: ButtonVariant.ghost,
                             onPressed: () => Navigator.of(ctx).pop(),
                           ),
-                          const SizedBox(width: DesignTokens.space12),
                           AppButton(
                             text: 'Create Organization',
                             variant: ButtonVariant.primary,
@@ -216,7 +224,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
           // Top Navigation Bar
           Container(
             height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: DesignTokens.space24),
+            padding: EdgeInsets.symmetric(
+              horizontal: width < 480 ? DesignTokens.space12 : DesignTokens.space24,
+            ),
             decoration: BoxDecoration(
               color: palette.surface(isDark),
               border: Border(bottom: BorderSide(color: palette.border(isDark))),
@@ -226,61 +236,78 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 constraints: const BoxConstraints(maxWidth: 1280),
                 child: Row(
                   children: [
-                    InkWell(
-                      onTap: () => GoRouter.maybeOf(context)?.go('/'),
-                      borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: accentColor,
-                              borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-                            ),
-                            child: Center(
-                              child: Text(
-                                'G',
-                                style: fontCombo.headingStyleBuilder(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: palette.id == ThemePaletteId.wineAndSand
-                                      ? const Color(0xFF380811)
-                                      : (palette.id == ThemePaletteId.blaze
-                                          ? const Color(0xFF0A0A0A)
-                                          : Colors.white),
+                    Flexible(
+                      child: InkWell(
+                        onTap: () => GoRouter.maybeOf(context)?.go('/'),
+                        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: accentColor,
+                                borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'G',
+                                  style: fontCombo.headingStyleBuilder(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: palette.id == ThemePaletteId.wineAndSand
+                                        ? const Color(0xFF380811)
+                                        : (palette.id == ThemePaletteId.blaze
+                                            ? const Color(0xFF0A0A0A)
+                                            : Colors.white),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'GimXSoft',
-                            style: fontCombo.headingStyleBuilder(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: palette.textPrimary(isDark),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'GimXSoft',
+                                overflow: TextOverflow.ellipsis,
+                                style: fontCombo.headingStyleBuilder(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.textPrimary(isDark),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: () => GoRouter.maybeOf(context)?.go('/'),
-                      icon: Icon(Icons.arrow_back_rounded, size: 15, color: palette.textSecondary(isDark)),
-                      label: Text(
-                        'Landing Page',
-                        style: fontCombo.bodyStyleBuilder(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: palette.textSecondary(isDark),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 8),
+                    if (width >= 500)
+                      TextButton.icon(
+                        onPressed: () => GoRouter.maybeOf(context)?.go('/'),
+                        icon: Icon(Icons.arrow_back_rounded, size: 15, color: palette.textSecondary(isDark)),
+                        label: Text(
+                          'Landing Page',
+                          style: fontCombo.bodyStyleBuilder(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: palette.textSecondary(isDark),
+                          ),
+                        ),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'Landing Page',
+                        constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                        padding: EdgeInsets.zero,
+                        onPressed: () => GoRouter.maybeOf(context)?.go('/'),
+                        icon: Icon(Icons.arrow_back_rounded, size: 18, color: palette.textSecondary(isDark)),
+                      ),
+                    const SizedBox(width: 2),
                     IconButton(
                       tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      padding: EdgeInsets.zero,
                       icon: Icon(
                         isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                         size: 18,
@@ -289,9 +316,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       splashRadius: 16,
                       onPressed: () => themeNotifier.toggle(),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     AppButton(
-                      text: 'Free trial',
+                      text: width < 400 ? 'Trial' : 'Free trial',
                       icon: Icons.rocket_launch_rounded,
                       size: ButtonSize.sm,
                       variant: ButtonVariant.primary,
@@ -307,7 +334,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           Expanded(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(DesignTokens.space24),
+                padding: EdgeInsets.all(width < 480 ? DesignTokens.space16 : DesignTokens.space24),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: isDesktop ? 1020 : 440),
                   child: isDesktop
@@ -429,8 +456,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
     AuthState authState,
     Color accentColor,
   ) {
+    final isCompact = MediaQuery.of(context).size.width < 480;
     return Container(
-      padding: const EdgeInsets.all(DesignTokens.space24),
+      padding: EdgeInsets.all(isCompact ? DesignTokens.space16 : DesignTokens.space24),
       decoration: BoxDecoration(
         color: palette.card(isDark),
         borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
@@ -515,12 +543,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
             ],
 
             AppTextField(
-              label: 'Email Address',
-              hint: 'admin@titanfit.com',
+              label: 'Email or User ID',
+              hint: 'admin@titanfit.com or superadmin',
               controller: _emailController,
-              prefixIcon: Icons.email_outlined,
-              keyboardType: TextInputType.emailAddress,
-              validator: (v) => v?.contains('@') != true ? 'Please enter a valid email' : null,
+              prefixIcon: Icons.person_outline,
+              keyboardType: TextInputType.text,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Please enter your email or user ID' : null,
             ),
             const SizedBox(height: DesignTokens.space16),
 
@@ -531,7 +560,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
               prefixIcon: Icons.lock_outline,
               isPassword: true,
               onSubmitted: (_) => _handleLogin(),
-              validator: (v) => (v?.length ?? 0) < 4 ? 'Password required' : null,
+              validator: (v) => (v?.trim().length ?? 0) < 2 ? 'Password required' : null,
             ),
             const SizedBox(height: DesignTokens.space24),
 
@@ -590,6 +619,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 _DemoChip(
                   label: 'Member App (Demo)',
                   onTap: () => _quickFill('member@titanfit.com', 'Member123!'),
+                  palette: palette,
+                  fontCombo: fontCombo,
+                  isDark: isDark,
+                ),
+                _DemoChip(
+                  label: 'Super Admin',
+                  onTap: () => _quickFill('superadmin', 'pw'),
                   palette: palette,
                   fontCombo: fontCombo,
                   isDark: isDark,

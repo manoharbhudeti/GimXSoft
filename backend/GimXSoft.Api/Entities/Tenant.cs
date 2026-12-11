@@ -65,3 +65,37 @@ public class Branch
     public Tenant? Tenant { get; set; }
 }
 
+/// <summary>
+/// Platform-level SaaS subscription & GST invoice ledger managed by GimXSoft HQ Super Admin.
+/// </summary>
+public class PlatformSaaSInvoice
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+
+    [Required]
+    [MaxLength(40)]
+    public string InvoiceNumber { get; set; } = string.Empty; // e.g. SAAS-9041
+
+    [Required]
+    [MaxLength(120)]
+    public string AdminName { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(120)]
+    public string GymName { get; set; } = string.Empty;
+
+    [MaxLength(60)]
+    public string Channel { get; set; } = "UPI AutoPay";
+
+    public decimal Amount { get; set; }
+
+    [MaxLength(30)]
+    public string Status { get; set; } = "Settled"; // Settled, Past Due, Trial
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? SettledAtUtc { get; set; }
+
+    public Tenant? Tenant { get; set; }
+}
+

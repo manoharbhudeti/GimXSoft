@@ -118,9 +118,9 @@ class _AppButtonState extends State<AppButton> {
     }
 
     if (isDisabled) {
-      bgColor = isDark ? const Color(0xFF1F1F22) : const Color(0xFFE5E7EB);
-      textColor = AppColors.textMuted(isDark);
-      border = null;
+      bgColor = isDark ? const Color(0xFF27272A) : const Color(0xFFE5E7EB);
+      textColor = isDark ? const Color(0xFFD4D4D8) : const Color(0xFF4B5563);
+      border = isDark ? Border.all(color: const Color(0xFF3F3F46), width: 1) : null;
     }
 
     Widget content = Row(

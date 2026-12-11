@@ -165,45 +165,77 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> with Sing
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: primary.withOpacity(0.14),
-                      borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-                    ),
-                    child: Icon(Icons.notifications_active_rounded, color: primary, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 840;
+                  final titleBlock = Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                        ),
+                        child: Icon(Icons.notifications_active_rounded, color: primary, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'GIMXSOFT CRM — Notification & Engagement Hub',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary(isDark)),
+                            ),
+                            Text(
+                              'Firebase Cloud Messaging (FCM) push delivery across Android, iOS & Web member apps'
+                              '${integration != null && integration.legacyWhatsAppMessagesArchived > 0 ? " • ${integration.legacyWhatsAppMessagesArchived} historical WhatsApp records preserved" : ""}',
+                              style: TextStyle(fontSize: 12, color: AppColors.textMuted(isDark)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                  final actionRow = Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (integration != null)
+                        StatusBadge(
+                          status: integration.backendCredentialsConfigured
+                              ? 'FCM READY'
+                              : 'AWAITING FIREBASE CREDENTIALS',
+                        ),
+                      AppButton(
+                        text: 'Firebase Settings',
+                        icon: Icons.tune_rounded,
+                        size: ButtonSize.sm,
+                        variant: ButtonVariant.secondary,
+                        onPressed: () => _openFirebaseSettingsDialog(integration),
+                      ),
+                    ],
+                  );
+
+                  if (compact) {
+                    return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'GIMXSOFT CRM — Notification & Engagement Hub',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary(isDark)),
-                        ),
-                        Text(
-                          'Firebase Cloud Messaging (FCM) push delivery across Android, iOS & Web member apps'
-                          '${integration != null && integration.legacyWhatsAppMessagesArchived > 0 ? " • ${integration.legacyWhatsAppMessagesArchived} historical WhatsApp records preserved" : ""}',
-                          style: TextStyle(fontSize: 12, color: AppColors.textMuted(isDark)),
-                        ),
+                        titleBlock,
+                        const SizedBox(height: 12),
+                        actionRow,
                       ],
-                    ),
-                  ),
-                  if (integration != null) ...[
-                    StatusBadge(status: integration.backendCredentialsConfigured ? 'FCM READY' : 'AWAITING FIREBASE CREDENTIALS'),
-                    const SizedBox(width: 10),
-                  ],
-                  AppButton(
-                    text: 'Firebase Settings',
-                    icon: Icons.tune_rounded,
-                    size: ButtonSize.sm,
-                    variant: ButtonVariant.secondary,
-                    onPressed: () => _openFirebaseSettingsDialog(integration),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: titleBlock),
+                      const SizedBox(width: 12),
+                      actionRow,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 14),
               TabBar(

@@ -296,7 +296,20 @@ public static class NotificationSchemaMigrator
                 HttpStatusCode INTEGER NULL,
                 AttemptedAtUtc TEXT NOT NULL
             );",
-            "CREATE INDEX IF NOT EXISTS IX_NotificationDeliveryAttempts_Tenant_Msg_Attempt ON NotificationDeliveryAttempts (TenantId, NotificationMessageId, AttemptNumber);"
+            "CREATE INDEX IF NOT EXISTS IX_NotificationDeliveryAttempts_Tenant_Msg_Attempt ON NotificationDeliveryAttempts (TenantId, NotificationMessageId, AttemptNumber);",
+            @"CREATE TABLE IF NOT EXISTS PlatformSaaSInvoices (
+                Id TEXT NOT NULL CONSTRAINT PK_PlatformSaaSInvoices PRIMARY KEY,
+                TenantId TEXT NOT NULL,
+                InvoiceNumber TEXT NOT NULL,
+                AdminName TEXT NOT NULL,
+                GymName TEXT NOT NULL,
+                Channel TEXT NOT NULL DEFAULT 'UPI AutoPay',
+                Amount NUMERIC NOT NULL DEFAULT 0,
+                Status TEXT NOT NULL DEFAULT 'Settled',
+                CreatedAtUtc TEXT NOT NULL,
+                SettledAtUtc TEXT NULL
+            );",
+            "CREATE UNIQUE INDEX IF NOT EXISTS IX_PlatformSaaSInvoices_InvoiceNumber ON PlatformSaaSInvoices (InvoiceNumber);"
         };
 
         await ExecuteRawDdlAsync(context, statements, ignoreAlterColumnExists: true);
@@ -530,7 +543,20 @@ public static class NotificationSchemaMigrator
                 ""HttpStatusCode"" integer NULL,
                 ""AttemptedAtUtc"" timestamp with time zone NOT NULL
             );",
-            @"CREATE INDEX IF NOT EXISTS ""IX_NotificationDeliveryAttempts_Tenant_Msg_Attempt"" ON ""NotificationDeliveryAttempts"" (""TenantId"", ""NotificationMessageId"", ""AttemptNumber"");"
+            @"CREATE INDEX IF NOT EXISTS ""IX_NotificationDeliveryAttempts_Tenant_Msg_Attempt"" ON ""NotificationDeliveryAttempts"" (""TenantId"", ""NotificationMessageId"", ""AttemptNumber"");",
+            @"CREATE TABLE IF NOT EXISTS ""PlatformSaaSInvoices"" (
+                ""Id"" uuid NOT NULL PRIMARY KEY,
+                ""TenantId"" uuid NOT NULL,
+                ""InvoiceNumber"" varchar(40) NOT NULL,
+                ""AdminName"" varchar(120) NOT NULL,
+                ""GymName"" varchar(120) NOT NULL,
+                ""Channel"" varchar(60) NOT NULL DEFAULT 'UPI AutoPay',
+                ""Amount"" numeric(18,2) NOT NULL DEFAULT 0,
+                ""Status"" varchar(30) NOT NULL DEFAULT 'Settled',
+                ""CreatedAtUtc"" timestamp with time zone NOT NULL,
+                ""SettledAtUtc"" timestamp with time zone NULL
+            );",
+            @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PlatformSaaSInvoices_InvoiceNumber"" ON ""PlatformSaaSInvoices"" (""InvoiceNumber"");"
         };
 
         await ExecuteRawDdlAsync(context, statements);

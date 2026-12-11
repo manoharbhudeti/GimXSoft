@@ -54,8 +54,17 @@ class MemberShellView extends ConsumerWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(6)),
-              child: const Center(
-                child: Text('G', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0A0A0A))),
+              child: Center(
+                child: Text(
+                  'G',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: ThemeData.estimateBrightnessForColor(primary) == Brightness.light
+                        ? const Color(0xFF0A0A0A)
+                        : Colors.white,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),

@@ -16,6 +16,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<PlatformSaaSInvoice> PlatformSaaSInvoices => Set<PlatformSaaSInvoice>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Member> Members => Set<Member>();
     public DbSet<MembershipPlan> MembershipPlans => Set<MembershipPlan>();
@@ -225,6 +226,14 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<NotificationDeliveryAttempt>()
             .HasIndex(a => new { a.TenantId, a.NotificationMessageId, a.AttemptNumber });
+
+        modelBuilder.Entity<PlatformSaaSInvoice>()
+            .HasIndex(i => i.InvoiceNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<PlatformSaaSInvoice>()
+            .Property(i => i.Amount)
+            .HasPrecision(18, 2);
     }
 }
 
